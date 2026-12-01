@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-yt.py - YouTube Playlist Downloader
+yt.py - YouTube + Niconico Playlist Downloader
 
 Dependencies:
     sudo pacman -S python-rich python-requests python-mutagen yt-dlp ffmpeg
@@ -15,12 +15,15 @@ Options:
     --wipe-thumbnail    Strip all embedded thumbnails and re-embed for all songs
 """
 
+import argparse
 import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from datetime import datetime
@@ -30,9 +33,15 @@ from threading import BoundedSemaphore
 import requests
 from mutagen.mp4 import MP4, MP4Cover
 from rich.console import Console
-from rich.progress import (BarColumn, MofNCompleteColumn, Progress,
-                           SpinnerColumn, TaskProgressColumn, TextColumn,
-                           TimeRemainingColumn)
+from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
+    Progress,
+    SpinnerColumn,
+    TaskProgressColumn,
+    TextColumn,
+    TimeRemainingColumn,
+)
 
 # ============================================================
 # Config
@@ -40,7 +49,8 @@ from rich.progress import (BarColumn, MofNCompleteColumn, Progress,
 PARALLEL_DOWNLOADS = 4
 SB_CONCURRENCY = 16
 SB_API_DELAY = 0.05
-TIMEOUT = 120
+TIMEOUT = 300
+MAX_FILENAME_BYTES = 240  # Leave headroom under Linux NAME_MAX (255 bytes)
 
 CONFIG_PATH = Path.home() / ".config" / "yt-dlp" / "config"
 INDEX_FILE = ".yt_index.json"
@@ -64,15 +74,24 @@ DIR_ALIASES: dict[str, str] = {
     "kyuKurarin": ALIASES["kyuKurarin"],
 }
 
+# Public Niconico mylists paired with each YouTube playlist
+NICO_PLAYLISTS: dict[str, str] = {
+    ALIASES["topgrade"]: "https://www.nicovideo.jp/mylist/79775847",
+    ALIASES["kyuKurarin"]: "https://www.nicovideo.jp/mylist/79775846",
+    ALIASES["homebrew"]: "https://www.nicovideo.jp/mylist/79775848",
+}
+
 PLAYLIST_YEAR: dict[str, str] = {
     "https://www.youtube.com/playlist?list=PLNv1Xy2Vg8K1kjniRx00Tbtqh7Ob30m5v": "2024",
     "https://www.youtube.com/playlist?list=PLNv1Xy2Vg8K2foVHjRnuc3t44TGfeo0Ft": "2023",
     "https://www.youtube.com/playlist?list=PLNv1Xy2Vg8K33VK5QZdyZy6OUsLljItgp": "2025",
 }
 
-ID_RE = re.compile(r"\[([a-zA-Z0-9_-]{11})]")
-sb_sem = BoundedSemaphore(SB_CONCURRENCY)
+NICO_ID_RE = re.compile(r"^(?:sm|nm|so)\d+$")
+YT_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{11}$")
+ID_RE = re.compile(r"\[((?:sm|nm|so)\d+|[a-zA-Z0-9_-]{11})]")
 
+sb_sem = BoundedSemaphore(SB_CONCURRENCY)
 console = Console(highlight=False)
 
 
@@ -84,9 +103,40 @@ class RemoteSong:
     id: str
     track: int
     title: str
+    source: str = "youtube"  # "youtube" | "nicovideo"
     artist: str = ""
     upload_year: str = ""
     description: str = ""
+    thumbnail_url: str = ""
+
+
+# ============================================================
+# Source & ID Helpers
+# ============================================================
+def detect_source_from_id(vid: str) -> str:
+    return "nicovideo" if NICO_ID_RE.match(vid) else "youtube"
+
+
+def get_video_url(vid: str, source: str | None = None) -> str:
+    src = source or detect_source_from_id(vid)
+    if src == "nicovideo":
+        return f"https://www.nicovideo.jp/watch/{vid}"
+    return f"https://www.youtube.com/watch?v={vid}"
+
+
+def truncate_utf8(text: str, max_bytes: int, suffix: str = "...") -> str:
+    """Truncate text so its UTF-8 representation never exceeds max_bytes."""
+    if max_bytes <= 0:
+        return ""
+    encoded = text.encode("utf-8")
+    if len(encoded) <= max_bytes:
+        return text
+    suffix_bytes = suffix.encode("utf-8")
+    if max_bytes <= len(suffix_bytes):
+        return encoded[:max_bytes].decode("utf-8", errors="ignore")
+    cut = max_bytes - len(suffix_bytes)
+    truncated = encoded[:cut].decode("utf-8", errors="ignore").rstrip()
+    return f"{truncated}{suffix}"
 
 
 # ============================================================
@@ -95,9 +145,9 @@ class RemoteSong:
 def load_keep(album_dir: Path) -> set[str]:
     """Load the .keep whitelist for an album directory.
 
-    The .keep file contains one YouTube video ID per line.
+    The .keep file contains one video ID per line (YouTube or Niconico).
     Lines starting with '#' are treated as comments.
-    Full YouTube URLs are also accepted and parsed automatically.
+    Full YouTube / Niconico URLs are also accepted and parsed automatically.
     """
     keep_file = album_dir / ".keep"
     if not keep_file.exists():
@@ -111,7 +161,11 @@ def load_keep(album_dir: Path) -> set[str]:
             match = re.search(r"(?:v=|/)([a-zA-Z0-9_-]{11})", line)
             if match:
                 ids.add(match.group(1))
-        elif re.fullmatch(r"[a-zA-Z0-9_-]{11}", line):
+        elif "nicovideo.jp" in line or "nico.ms" in line:
+            match = re.search(r"((?:sm|nm|so)\d+)", line)
+            if match:
+                ids.add(match.group(1))
+        elif NICO_ID_RE.fullmatch(line) or YT_ID_RE.fullmatch(line):
             ids.add(line)
     return ids
 
@@ -190,8 +244,8 @@ def detect_restored(work_dir: Path, trash_dir: Path, remote_ids: set[str]) -> No
             )
             add_to_keep(work_dir, vid, title)
             updated.discard(vid)
-            for tf in trash_dir.glob(f"*[{vid}]*"):
-                if tf.is_file():
+            for tf in trash_dir.iterdir():
+                if tf.is_file() and f"[{vid}]" in tf.name:
                     tf.unlink(missing_ok=True)
 
     _save_trash_manifest(trash_dir, updated)
@@ -218,6 +272,7 @@ def scan_and_clean(
     remote_ids: set[str],
     keep_ids: set[str] | None = None,
     trash_dir: Path | None = None,
+    protect_nico_fallback: bool = False,
 ) -> dict[str, Path]:
     """Scan work_dir for .m4a files; trash orphans/duplicates, return valid map."""
     if keep_ids is None:
@@ -256,6 +311,9 @@ def scan_and_clean(
 
     for vid, files in id_to_files.items():
         if vid not in remote_ids:
+            if protect_nico_fallback and detect_source_from_id(vid) == "nicovideo":
+                console.log(f"[yellow]⚠ Protected Niconico (mylist fetch failed):[/yellow] {files[0].name}")
+                continue
             if vid in keep_ids:
                 console.log(f"[green]⛔ Protected by .keep:[/green] {files[0].name}")
                 continue
@@ -278,31 +336,31 @@ def scan_and_clean(
 
 
 TEMP_EXTS: frozenset[str] = frozenset(
-    {".temp.m4a", ".part", ".ytdl", ".f140.m4a", ".f251.webm", ".f140.webm"}
+    {".temp.m4a", ".part", ".ytdl", ".f140.m4a", ".f251.webm", ".f140.webm", ".info.json"}
 )
 ART_EXTS: frozenset[str] = frozenset({".jpg", ".jpeg", ".webp", ".png"})
 KILL_EXTS = TEMP_EXTS | ART_EXTS
 
 # Filenames that must never be deleted (album covers, folder art, etc.)
 # Case-insensitive matching is applied in cleanup()
-PROTECTED_IMAGES: frozenset[str] = frozenset({
-    "cover.png",
-    "cover.jpg",
-})
+PROTECTED_IMAGES: frozenset[str] = frozenset(
+    {
+        "cover.png",
+        "cover.jpg",
+    }
+)
 
-KILL_EXTS = TEMP_EXTS | ART_EXTS
 
 def cleanup(work_dir: Path, vid: str | None = None) -> int:
     """Remove temp/art files (hard delete — these are build artifacts)."""
     removed = 0
-    targets = work_dir.glob(f"*{vid}*") if vid else work_dir.iterdir()
-    for f in targets:
+    for f in work_dir.iterdir():
         if not f.is_file():
             continue
-        # Protect files starting with "cover." (original rule)
+        if vid is not None and f"[{vid}]" not in f.name:
+            continue
         if f.name.startswith("cover."):
             continue
-        # Protect explicitly named album covers (case-insensitive)
         if f.name.lower() in PROTECTED_IMAGES:
             continue
         if any(f.name.endswith(e) for e in KILL_EXTS):
@@ -327,13 +385,11 @@ def cleanup_subtitle_temps(work_dir: Path) -> int:
 
 
 def run(cmd: list[str], timeout: int = TIMEOUT) -> tuple[bool, str]:
-    import subprocess
-
     try:
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
         return r.returncode == 0, r.stdout + r.stderr
     except subprocess.TimeoutExpired:
-        return False, "timed out"
+        return False, f"timed out after {timeout}s"
     except Exception as e:
         return False, str(e)
 
@@ -356,22 +412,60 @@ def make_progress() -> Progress:
 def has_thumbnail(path: Path) -> bool:
     try:
         audio = MP4(path)
-        return "covr" in audio.tags and len(audio.tags["covr"]) > 0
+        return bool(audio.tags and "covr" in audio.tags and len(audio.tags["covr"]) > 0)
     except Exception:
         return False
 
 
-def fetch_thumbnail(vid: str, work_dir: Path) -> Path | None:
-    urls = [
-        f"https://img.youtube.com/vi/{vid}/maxresdefault.jpg",
-        f"https://img.youtube.com/vi/{vid}/hqdefault.jpg",
-        f"https://img.youtube.com/vi/{vid}/mqdefault.jpg",
-    ]
+def _fetch_nico_thumb_url(vid: str) -> str:
+    """Fetch thumbnail URL for a Niconico video via official getthumbinfo API."""
+    try:
+        r = requests.get(f"https://ext.nicovideo.jp/api/getthumbinfo/{vid}", timeout=10)
+        if r.status_code != 200:
+            return ""
+        root = ET.fromstring(r.text)
+        if root.attrib.get("status") != "ok":
+            return ""
+        thumb_el = root.find(".//thumbnail_url")
+        if thumb_el is not None and thumb_el.text:
+            base = thumb_el.text.strip()
+            # Niconico often serves higher-res ".L" variant; try it first in caller
+            return base
+    except Exception:
+        pass
+    return ""
+
+
+def fetch_thumbnail(song: RemoteSong, work_dir: Path) -> Path | None:
+    vid = song.id
+    urls: list[str] = []
+
+    if song.source == "nicovideo":
+        if song.thumbnail_url:
+            urls.append(song.thumbnail_url)
+        api_thumb = _fetch_nico_thumb_url(vid)
+        if api_thumb:
+            if not api_thumb.endswith(".L"):
+                urls.append(f"{api_thumb}.L")
+            urls.append(api_thumb)
+    else:
+        urls.extend(
+            [
+                f"https://img.youtube.com/vi/{vid}/maxresdefault.jpg",
+                f"https://img.youtube.com/vi/{vid}/hqdefault.jpg",
+                f"https://img.youtube.com/vi/{vid}/mqdefault.jpg",
+            ]
+        )
+        if song.thumbnail_url and song.thumbnail_url not in urls:
+            urls.append(song.thumbnail_url)
+
     for url in urls:
         try:
             r = requests.get(url, timeout=10)
             if r.status_code == 200 and len(r.content) > 1000:
-                thumb_path = work_dir / f".thumb_{vid}.jpg"
+                is_png = r.content.startswith(b"\x89PNG\r\n\x1a\n")
+                ext = "png" if is_png else "jpg"
+                thumb_path = work_dir / f".thumb_{vid}.{ext}"
                 with open(thumb_path, "wb") as f:
                     f.write(r.content)
                 return thumb_path
@@ -385,8 +479,9 @@ def embed_thumbnail(path: Path, thumb_path: Path) -> bool:
         audio = MP4(path)
         if audio.tags is None:
             audio.add_tags()
-        with open(thumb_path, "rb") as f:
-            audio.tags["covr"] = [MP4Cover(f.read(), imageformat=MP4Cover.FORMAT_JPEG)]
+        data = thumb_path.read_bytes()
+        fmt = MP4Cover.FORMAT_PNG if data.startswith(b"\x89PNG\r\n\x1a\n") else MP4Cover.FORMAT_JPEG
+        audio.tags["covr"] = [MP4Cover(data, imageformat=fmt)]
         audio.save()
         return True
     except Exception:
@@ -419,13 +514,7 @@ def _lyric_lang_score(path: Path) -> int:
 
 
 def clean_and_convert_lyrics(content: str) -> str | None:
-    """Convert WEBVTT to standard LRC format if needed.
-
-    Since we only fetch manually uploaded subtitles, heavy garbage
-    detection is unnecessary. We still do basic validation (reject
-    empty or text-free content) and convert WEBVTT → LRC so that
-    music players like Feishin/Substreamer can display synced lyrics.
-    """
+    """Convert WEBVTT to standard LRC format if needed."""
     content = content.strip()
     if not content:
         return None
@@ -446,11 +535,9 @@ def clean_and_convert_lyrics(content: str) -> str | None:
                 secs = match.group(3)
                 ms = match.group(4)
 
-                # Fold hours into minutes (LRC uses [mm:ss.xx])
                 total_mins = mins + hrs * 60
                 lrc_time = f"[{total_mins:02d}:{secs}.{ms[:2]}]"
 
-                # Collect subtitle text until next timestamp or blank line
                 text_parts: list[str] = []
                 i += 1
                 while (
@@ -476,7 +563,6 @@ def clean_and_convert_lyrics(content: str) -> str | None:
     # Already LRC — strip stray HTML/VTT tags
     cleaned = re.sub(r"<[^>]+>", "", content)
 
-    # Basic validation: ensure there is at least some actual text
     text_only = re.sub(r"\[\d{2}:\d{2}\.\d{2,3}\]", "", cleaned)
     text_only = re.sub(r"\[.*?\]", "", text_only).strip()
     if not text_only:
@@ -486,23 +572,14 @@ def clean_and_convert_lyrics(content: str) -> str | None:
 
 
 def fetch_lrclib(song: RemoteSong) -> str | None:
-    """Fetch synced lyrics from LRCLIB as a fallback when YouTube has no manual subtitles.
-
-    LRCLIB is a free, open, community-sourced lyrics database with no API key required.
-    We only use synced lyrics (syncedLyrics field) — plain lyrics without timestamps
-    are not useful for music players like Feishin/Substreamer.
-
-    Returns a valid LRC string, or None if not found / only plain lyrics available.
-    """
+    """Fetch synced lyrics from LRCLIB as a fallback."""
     if not song.artist or not song.title:
         return None
 
-    # Strip common YouTube title suffixes that would confuse LRCLIB matching
-    # e.g. "(Official MV)", "[1080p]", "feat. XXX" are usually not in the DB
     clean_title = re.sub(
-        r"\s*[\(\[].*?[\)\]]"  # remove anything in () or []
-        r"|\s*feat\..*$"       # remove feat. and everything after
-        r"|\s*ft\..*$",        # remove ft. and everything after
+        r"\s*[\(\[].*?[\)\]]"
+        r"|\s*feat\..*$"
+        r"|\s*ft\..*$",
         "",
         song.title,
         flags=re.IGNORECASE,
@@ -525,76 +602,58 @@ def fetch_lrclib(song: RemoteSong) -> str | None:
         r.raise_for_status()
 
         data = r.json()
-
-        # Prefer synced lyrics (has timestamps) — plain lyrics are not useful here
         synced = data.get("syncedLyrics", "")
         if synced and synced.strip():
             return synced.strip()
 
         return None
-
     except Exception:
         return None
 
 
 def do_lyrics(song: RemoteSong, m4a_path: Path, work_dir: Path) -> tuple[bool, str]:
-    """Fetch lyrics with a two-tier strategy.
-
-    Tier 1 — YouTube manual subtitles:
-        Highest accuracy, guaranteed to be in sync with this exact video.
-        Auto-generated subtitles are intentionally skipped (ASR garbage for music).
-
-    Tier 2 — LRCLIB fallback:
-        Used only when YouTube has no manual subtitles.
-        Matched against the official release, so the LRC timestamps may be
-        slightly out of sync with MV versions (intro/outro length differences).
-        A '[by:lrclib]' tag is prepended so you can identify these and adjust
-        the offset in Feishin if needed.
-
-    Returns (success, source) where source is 'youtube', 'lrclib', or ''.
-    """
+    """Fetch lyrics with a two-tier strategy (YouTube manual subs -> LRCLIB)."""
     temp_prefix = work_dir / f".temp_subs_{song.id}"
-    url = f"https://www.youtube.com/watch?v={song.id}"
+    url = get_video_url(song.id, song.source)
 
-    # --- Tier 1: YouTube manual subtitles ---
-    run(
-        [
-            "yt-dlp",
-            "--skip-download",
-            "--write-subs",
-            # NOTE: --write-auto-subs intentionally omitted (ASR garbage for music)
-            "--sub-langs",
-            LYRIC_SUB_LANGS,
-            "--convert-subs",
-            "lrc",
-            "-o",
-            str(temp_prefix),
-            url,
-        ],
-        timeout=45,
-    )
-
-    subs = sorted(work_dir.glob(f".temp_subs_{song.id}*.lrc"), key=_lyric_lang_score)
     content: str | None = None
     source = ""
 
-    if subs:
-        for sub_file in subs:
-            try:
-                raw = sub_file.read_text(encoding="utf-8").strip()
-                converted = clean_and_convert_lyrics(raw)
-                if converted:
-                    content = converted
-                    source = "youtube"
-                    break
-            except Exception:
-                continue
+    # --- Tier 1: YouTube manual subtitles ---
+    if song.source == "youtube":
+        run(
+            [
+                "yt-dlp",
+                "--skip-download",
+                "--write-subs",
+                "--sub-langs",
+                LYRIC_SUB_LANGS,
+                "--convert-subs",
+                "lrc",
+                "-o",
+                str(temp_prefix),
+                url,
+            ],
+            timeout=45,
+        )
+
+        subs = sorted(work_dir.glob(f".temp_subs_{song.id}*.lrc"), key=_lyric_lang_score)
+        if subs:
+            for sub_file in subs:
+                try:
+                    raw = sub_file.read_text(encoding="utf-8").strip()
+                    converted = clean_and_convert_lyrics(raw)
+                    if converted:
+                        content = converted
+                        source = "youtube"
+                        break
+                except Exception:
+                    continue
 
     # --- Tier 2: LRCLIB fallback ---
     if not source:
         lrclib_result = fetch_lrclib(song)
         if lrclib_result:
-            # Prepend a tag so the source is identifiable later
             content = f"[by:lrclib]\n{lrclib_result}"
             source = "lrclib"
 
@@ -608,13 +667,11 @@ def do_lyrics(song: RemoteSong, m4a_path: Path, work_dir: Path) -> tuple[bool, s
             audio.tags["\xa9lyr"] = content
             audio.save()
 
-            # Write external .lrc sidecar for Navidrome synced lyrics
             m4a_path.with_suffix(".lrc").write_text(content, encoding="utf-8")
             success = True
         except Exception:
             success = False
 
-    # Cleanup all temp subtitle files for this song
     for f in work_dir.glob(f".temp_subs_{song.id}*"):
         f.unlink(missing_ok=True)
 
@@ -642,6 +699,7 @@ def wipe_all_lyrics(work_dir: Path) -> None:
     console.print(f"  Cleared embedded lyrics from {m4a_count} .m4a file(s)")
     console.print("[green]Lyrics wiped. They will be re-fetched during sync.[/green]")
 
+
 def wipe_all_thumbnails(work_dir: Path) -> None:
     """Strip all embedded thumbnails from all .m4a files so they are re-embedded on next sync."""
     wiped = 0
@@ -657,12 +715,13 @@ def wipe_all_thumbnails(work_dir: Path) -> None:
     console.print(f"  Stripped thumbnails from {wiped} .m4a file(s)")
     console.print("[green]Thumbnails wiped. They will be re-embedded during sync.[/green]")
 
+
 # ============================================================
 # Metadata Extraction
 # ============================================================
 def _apply_info_dict(song: RemoteSong, d: dict) -> RemoteSong:
     """Apply metadata fields from a yt-dlp info dict to a RemoteSong."""
-    artist = d.get("uploader", d.get("channel", ""))
+    artist = d.get("uploader") or d.get("channel") or ""
     if artist.endswith(" - Topic"):
         artist = artist[:-8]
     if artist:
@@ -680,6 +739,10 @@ def _apply_info_dict(song: RemoteSong, d: dict) -> RemoteSong:
     if title:
         song.title = title
 
+    thumb = d.get("thumbnail", "")
+    if thumb:
+        song.thumbnail_url = thumb
+
     return song
 
 
@@ -689,7 +752,7 @@ def _read_info_json(song: RemoteSong, work_dir: Path) -> RemoteSong:
         if f"[{song.id}]" not in f.name:
             continue
         try:
-            with open(f) as fh:
+            with open(f, encoding="utf-8") as fh:
                 song = _apply_info_dict(song, json.loads(fh.read()))
         except Exception:
             pass
@@ -701,8 +764,8 @@ def _read_info_json(song: RemoteSong, work_dir: Path) -> RemoteSong:
 
 def _fetch_metadata(song: RemoteSong) -> RemoteSong:
     """Fetch full metadata for one video (no download)."""
-    url = f"https://www.youtube.com/watch?v={song.id}"
-    ok, out = run(["yt-dlp", "-j", "--skip-download", url], timeout=30)
+    url = get_video_url(song.id, song.source)
+    ok, out = run(["yt-dlp", "-j", "--skip-download", url], timeout=45)
     if not ok or not out.strip():
         return song
     for line in reversed(out.strip().split("\n")):
@@ -720,28 +783,46 @@ def _fetch_metadata(song: RemoteSong) -> RemoteSong:
 # ============================================================
 # Tasks
 # ============================================================
+def _extract_error_summary(output: str) -> str:
+    lines = [ln.strip() for ln in output.splitlines() if ln.strip()]
+    for ln in reversed(lines):
+        if "ERROR:" in ln or "Errno" in ln or "timed out" in ln:
+            return ln
+    return lines[-1] if lines else "unknown error"
+
+
 def do_download(
     song: RemoteSong, album: str, work_dir: Path
 ) -> tuple[RemoteSong, bool, str]:
-    base_url = f"https://www.youtube.com/watch?v={song.id}"
-    urls = [base_url, f"https://web.archive.org/web/{base_url}"]
+    base_url = get_video_url(song.id, song.source)
+    urls = (
+        [base_url, f"https://web.archive.org/web/{base_url}"]
+        if song.source == "youtube"
+        else [base_url]
+    )
 
+    # Plan A: Download using pure ID-based temporary filenames to avoid NAME_MAX (Errno 36).
+    # Keep [%(id)s] brackets so _read_info_json(), cleanup(), and scan_and_clean() match cleanly.
     cmd_base = [
         "yt-dlp",
         "--config-location",
         str(CONFIG_PATH),
+        "--downloader-args",
+        "aria2c:-x 4 -s 4 -k 1M",
         "--parse-metadata",
         f"{album}:%(meta_album)s",
         "--parse-metadata",
         f"{song.track}:%(meta_track)s",
         "-o",
-        "%(title)s [%(id)s].%(ext)s",
+        "[%(id)s].%(ext)s",
         "--no-mtime",
+        "--no-write-thumbnail",
         "--no-embed-thumbnail",
         "--write-info-json",
     ]
 
-    for url in urls:
+    errors: list[str] = []
+    for i, url in enumerate(urls):
         ok, out = run(cmd_base + [url])
         if ok:
             song = _read_info_json(song, work_dir)
@@ -752,7 +833,13 @@ def do_download(
                 return song, True, ""
             return song, False, "File not found after download"
 
-    return song, False, out
+        err_msg = _extract_error_summary(out)
+        errors.append(err_msg)
+        # Do not waste time hitting web.archive.org for local FS errors or timeouts
+        if i == 0 and ("Errno 36" in out or "timed out" in out):
+            break
+
+    return song, False, " | fallback: ".join(errors)
 
 
 def do_metadata(path: Path, song: RemoteSong, album: str, album_year: str) -> bool:
@@ -764,13 +851,13 @@ def do_metadata(path: Path, song: RemoteSong, album: str, album_year: str) -> bo
         audio.tags["\xa9nam"] = [song.title]
         audio.tags["\xa9ART"] = [song.artist]
         audio.tags["\xa9alb"] = [album]
-        audio.tags["aART"]    = ["olivertzeng"]
-        audio.tags["trkn"]    = [(song.track, 0)]
+        audio.tags["aART"] = ["olivertzeng"]
+        audio.tags["trkn"] = [(song.track, 0)]
         audio.tags["\xa9day"] = [album_year]
-        audio.tags["\xa9cmt"] = [f"https://www.youtube.com/watch?v={song.id}"]
+        audio.tags["\xa9cmt"] = [get_video_url(song.id, song.source)]
 
         audio.save()
-        path.touch()   # Force mtime update so Navidrome re-reads tags on next scan
+        path.touch()  # Force mtime update so Navidrome re-reads tags on next scan
         return True
     except Exception:
         return False
@@ -815,8 +902,18 @@ def enforce_names(
         if song.id not in local_map:
             continue
         old_path = local_map[song.id]
-        safe = re.sub(r'[\\/*?:"<>|]', "", song.title or "Unknown")
-        new_name = f"{song.track:03d} - {safe} [{song.id}].m4a"
+        safe = re.sub(r'[\\/*?:"<>|]', "", song.title or "Unknown").strip() or "Unknown"
+
+        prefix = f"{song.track:03d} - "
+        suffix = f" [{song.id}].m4a"
+        title_budget = (
+            MAX_FILENAME_BYTES
+            - len(prefix.encode("utf-8"))
+            - len(suffix.encode("utf-8"))
+        )
+        safe_truncated = truncate_utf8(safe, title_budget)
+
+        new_name = f"{prefix}{safe_truncated}{suffix}"
         new_path = work_dir / new_name
         if old_path == new_path:
             continue
@@ -835,9 +932,61 @@ def enforce_names(
 
 
 # ============================================================
+# Playlist Fetching
+# ============================================================
+def _fetch_playlist_items(
+    playlist_url: str, source: str
+) -> tuple[bool, str, list[RemoteSong], str]:
+    ok, out = run(["yt-dlp", "--flat-playlist", "-j", playlist_url])
+    if not ok:
+        return False, "Unknown Album", [], out
+
+    songs: list[RemoteSong] = []
+    album_name = "Unknown Album"
+    for line in out.strip().split("\n"):
+        if not line:
+            continue
+        try:
+            d = json.loads(line)
+            if album_name == "Unknown Album" and d.get("playlist_title"):
+                album_name = d["playlist_title"]
+            vid = d.get("id")
+            if not vid and d.get("url"):
+                m = re.search(r"((?:sm|nm|so)\d+|[a-zA-Z0-9_-]{11})", str(d["url"]))
+                if m:
+                    vid = m.group(1)
+            idx = d.get("playlist_index") or d.get("index") or (len(songs) + 1)
+            title = d.get("title") or "Unknown"
+            if vid:
+                song = RemoteSong(
+                    id=str(vid),
+                    track=int(idx),
+                    title=title,
+                    source=source,
+                )
+                # Populate any extra metadata flat-playlist already provides
+                if d.get("uploader") or d.get("channel"):
+                    artist = d.get("uploader") or d.get("channel") or ""
+                    if artist.endswith(" - Topic"):
+                        artist = artist[:-8]
+                    song.artist = artist
+                if d.get("thumbnail"):
+                    song.thumbnail_url = str(d["thumbnail"])
+                songs.append(song)
+        except Exception:
+            continue
+    return True, album_name, songs, ""
+
+
+# ============================================================
 # Sync
 # ============================================================
-def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thumbnail: bool = False) -> None:
+def sync(
+    url: str,
+    check_sb: bool = False,
+    check_lyrics: bool = False,
+    check_thumbnail: bool = False,
+) -> None:
     work_dir = Path.cwd()
     trash_dir = work_dir.parent / ".trash"
 
@@ -850,29 +999,33 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
 
     album_year = PLAYLIST_YEAR.get(url, str(datetime.now().year))
 
-    # -- Fetch playlist (structure only) --
-    console.log("[cyan]Fetching playlist...[/cyan]")
-    ok, out = run(["yt-dlp", "--flat-playlist", "-j", url])
+    # -- Fetch YouTube playlist --
+    console.log("[cyan]Fetching YouTube playlist...[/cyan]")
+    ok, album_name, yt_songs, out = _fetch_playlist_items(url, "youtube")
     if not ok:
         console.log(f"[red]Failed to fetch playlist:\n{out}[/red]")
         sys.exit(1)
 
-    remote_songs: list[RemoteSong] = []
-    album_name = "Unknown Album"
-    for line in out.strip().split("\n"):
-        if not line:
-            continue
-        try:
-            d = json.loads(line)
-            if album_name == "Unknown Album" and d.get("playlist_title"):
-                album_name = d["playlist_title"]
-            vid = d.get("id")
-            idx = d.get("playlist_index") or d.get("index")
-            title = d.get("title") or "Unknown"
-            if vid and idx:
-                remote_songs.append(RemoteSong(id=vid, track=int(idx), title=title))
-        except Exception:
-            continue
+    remote_songs: list[RemoteSong] = list(yt_songs)
+
+    # -- Fetch paired Niconico mylist (if configured) --
+    nico_url = NICO_PLAYLISTS.get(url)
+    nico_fetch_failed = False
+    if nico_url:
+        console.log("[cyan]Fetching paired Niconico mylist...[/cyan]")
+        nico_ok, _, nico_songs, nico_out = _fetch_playlist_items(nico_url, "nicovideo")
+        if nico_ok:
+            console.log(
+                f"[green]Niconico supplement:[/green] +{len(nico_songs)} song(s)"
+            )
+            remote_songs.extend(nico_songs)
+        else:
+            nico_fetch_failed = True
+            console.log(
+                "[yellow]⚠ Failed to fetch Niconico mylist (make sure it is set to public!). "
+                "Existing Niconico files will be protected from trashing.[/yellow]"
+            )
+            console.log(f"[dim]{_extract_error_summary(nico_out)}[/dim]")
 
     # -- Deduplicate --
     seen_ids: set[str] = set()
@@ -891,7 +1044,7 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
             console.log(f"[dim] - Track {d.track}: {d.title} [{d.id}][/dim]")
         remote_songs = unique_songs
 
-    # -- Squash track numbers --
+    # -- Squash track numbers (YT 1..N, Nico N+1..N+M) --
     for i, song in enumerate(remote_songs):
         song.track = i + 1
 
@@ -906,7 +1059,7 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
 
     if index_path.exists():
         try:
-            with open(index_path) as f:
+            with open(index_path, encoding="utf-8") as f:
                 for s in json.load(f).get("songs", []):
                     if "id" not in s:
                         continue
@@ -920,7 +1073,7 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
     for song in remote_songs:
         cached = old_meta.get(song.id, {})
         cached_artist = cached.get("artist", "")
-        if cached_artist and cached_artist != "Unknown":
+        if cached_artist and cached_artist != "Unknown" and not song.artist:
             song.artist = cached_artist
         cached_desc = cached.get("description", "")
         if cached_desc:
@@ -939,15 +1092,18 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
         console.log(f"[dim].keep whitelist: {len(keep_ids)} IDs[/dim]")
 
     # -- Clean duplicates and orphans --
-    local_map = scan_and_clean(work_dir, remote_ids, keep_ids, trash_dir)
+    local_map = scan_and_clean(
+        work_dir,
+        remote_ids,
+        keep_ids,
+        trash_dir,
+        protect_nico_fallback=nico_fetch_failed,
+    )
 
     # -- Identify missing --
     missing = [s for s in remote_songs if s.id not in local_map]
     console.log(f"[dim]Local: {len(local_map)} | Missing: {len(missing)}[/dim]")
 
-    # Initialize before Phase 3
-    sb_changed: list[str] = []
-    sb_changed_set: set[str] = set()
     # -- Phase 1: Download --
     newly_downloaded: set[str] = set()
 
@@ -963,15 +1119,20 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
                     song, ok, err = fut.result()
                     if ok:
                         newly_downloaded.add(song.id)
-                        console.log(f"[green]Downloaded:[/green] {song.title}")
+                        console.log(f"[green]Downloaded ({song.source}):[/green] {song.title}")
                     else:
-                        last = err.splitlines()[-1] if err else "unknown"
                         console.log(
-                            f"[red]Failed:[/red] {song.title}\n [dim]{last}[/dim]"
+                            f"[red]Failed ({song.source}):[/red] {song.title}\n  [dim]{err}[/dim]"
                         )
                     p.advance(task)
 
-        local_map = scan_and_clean(work_dir, remote_ids, keep_ids, trash_dir)
+        local_map = scan_and_clean(
+            work_dir,
+            remote_ids,
+            keep_ids,
+            trash_dir,
+            protect_nico_fallback=nico_fetch_failed,
+        )
 
     # -- Phase 2: Fetch metadata for songs missing artist --
     needs_meta = [
@@ -1000,7 +1161,7 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
                     p.advance(task)
 
     # -- Phase 3: Thumbnails (newly downloaded songs) --
-    thumb_tasks: list[tuple[Path, str]] = []
+    thumb_tasks: list[tuple[Path, RemoteSong]] = []
     for song in remote_songs:
         if song.id not in local_map:
             continue
@@ -1009,14 +1170,14 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
             continue
         path = local_map[song.id]
         if not has_thumbnail(path):
-            thumb_tasks.append((path, song.id))
+            thumb_tasks.append((path, song))
 
     if thumb_tasks:
         console.log(f"[cyan]Fetching thumbnails for {len(thumb_tasks)} files...[/cyan]")
         with make_progress() as p:
             task = p.add_task("Thumbnails", total=len(thumb_tasks))
-            for path, vid in thumb_tasks:
-                thumb = fetch_thumbnail(vid, work_dir)
+            for path, song in thumb_tasks:
+                thumb = fetch_thumbnail(song, work_dir)
                 if thumb:
                     if embed_thumbnail(path, thumb):
                         console.log(f"[green]Thumbnail:[/green] {path.name}")
@@ -1024,7 +1185,7 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
                         console.log(f"[red]Embed failed:[/red] {path.name}")
                     thumb.unlink(missing_ok=True)
                 else:
-                    console.log(f"[dim]No thumbnail: {vid}[/dim]")
+                    console.log(f"[dim]No thumbnail: {song.id}[/dim]")
                 p.advance(task)
 
     # -- Phase 4: Metadata (ALL files) --
@@ -1046,23 +1207,31 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
     # -- Phase 5: Rename --
     local_map = enforce_names(remote_songs, local_map, work_dir)
 
-    # -- Phase 6: SponsorBlock --
-    # New songs: always check. Existing songs: only with --check-sb or -c.
+    # -- Phase 6: SponsorBlock (YouTube only) --
     if check_sb:
-        vids_check_sb = list(local_map.keys())
+        vids_check_sb = [
+            s.id for s in remote_songs if s.id in local_map and s.source == "youtube"
+        ]
     else:
-        vids_check_sb = [vid for vid in local_map if vid in newly_downloaded]
+        vids_check_sb = [
+            s.id
+            for s in remote_songs
+            if s.id in local_map and s.source == "youtube" and s.id in newly_downloaded
+        ]
 
     new_hashes: dict[str, str] = {}
     new_counts: dict[str, int] = {}
     sb_changed: list[str] = []
-    sb_changed_set = set(sb_changed)
-    always_check = newly_downloaded | sb_changed_set
-    # Carry forward old data for songs not being checked
-    for vid in local_map:
-        if vid not in vids_check_sb:
-            new_hashes[vid] = old_hashes.get(vid, "")
-            new_counts[vid] = old_counts.get(vid, 0)
+
+    for s in remote_songs:
+        if s.id not in local_map:
+            continue
+        if s.source != "youtube":
+            new_hashes[s.id] = "n/a"
+            new_counts[s.id] = 0
+        elif s.id not in vids_check_sb:
+            new_hashes[s.id] = old_hashes.get(s.id, "")
+            new_counts[s.id] = old_counts.get(s.id, 0)
 
     if vids_check_sb:
         console.log(f"[dim]SponsorBlock: checking {len(vids_check_sb)} songs[/dim]")
@@ -1115,12 +1284,16 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
     else:
         console.log("[dim]SponsorBlock: nothing to check[/dim]")
 
+    # Build sets AFTER Phase 6 completes so SB-changed songs are properly included
+    sb_changed_set = set(sb_changed)
+    always_check = newly_downloaded | sb_changed_set
+
     # -- Phase 7: Re-download SB-changed --
     if sb_changed:
         console.log(
             f"[yellow]Re-downloading {len(sb_changed)} SB-changed songs...[/yellow]"
         )
-        to_redownload = [s for s in remote_songs if s.id in sb_changed]
+        to_redownload = [s for s in remote_songs if s.id in sb_changed_set]
 
         with make_progress() as p:
             task = p.add_task("Redownload", total=len(to_redownload))
@@ -1134,18 +1307,24 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
                     if ok:
                         console.log(f"[green]Redownloaded:[/green] {song.title}")
                     else:
-                        console.log(f"[red]Redownload failed:[/red] {song.title}")
+                        console.log(f"[red]Redownload failed:[/red] {song.title}\n  [dim]{err}[/dim]")
                     p.advance(task)
 
-        local_map = scan_and_clean(work_dir, remote_ids, keep_ids, trash_dir)
+        local_map = scan_and_clean(
+            work_dir,
+            remote_ids,
+            keep_ids,
+            trash_dir,
+            protect_nico_fallback=nico_fetch_failed,
+        )
         local_map = enforce_names(remote_songs, local_map, work_dir)
+
     # -- Phase 7b: Re-embed thumbnails for SB-redownloaded songs --
-    # These songs went through do_download() again (--no-embed-thumbnail),
-    # so their thumbnails were stripped and need to be re-fetched.
+    song_by_id = {s.id: s for s in remote_songs}
     sb_thumb_tasks = [
-        (local_map[vid], vid)
+        (local_map[vid], song_by_id[vid])
         for vid in sb_changed_set
-        if vid in local_map and not has_thumbnail(local_map[vid])
+        if vid in local_map and vid in song_by_id and not has_thumbnail(local_map[vid])
     ]
 
     if sb_thumb_tasks:
@@ -1155,8 +1334,8 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
         )
         with make_progress() as p:
             task = p.add_task("Thumbnails (SB)", total=len(sb_thumb_tasks))
-            for path, vid in sb_thumb_tasks:
-                thumb = fetch_thumbnail(vid, work_dir)
+            for path, song in sb_thumb_tasks:
+                thumb = fetch_thumbnail(song, work_dir)
                 if thumb:
                     if embed_thumbnail(path, thumb):
                         console.log(f"[green]Thumbnail (SB):[/green] {path.name}")
@@ -1164,12 +1343,10 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
                         console.log(f"[red]Embed failed:[/red] {path.name}")
                     thumb.unlink(missing_ok=True)
                 else:
-                    console.log(f"[dim]No thumbnail: {vid}[/dim]")
+                    console.log(f"[dim]No thumbnail: {song.id}[/dim]")
                 p.advance(task)
-    # -- Phase 8: Lyrics --
-    # Placed after SB re-download so re-downloaded files also get lyrics.
-    # New songs: always. Existing songs: only with --check-lyrics or -c.
 
+    # -- Phase 8: Lyrics --
     if check_lyrics:
         lyric_candidates = [s for s in remote_songs if s.id in local_map]
     else:
@@ -1215,7 +1392,9 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
             final_songs.append(
                 {
                     "id": s.id,
+                    "source": s.source,
                     "track": s.track,
+                    "title": s.title,
                     "artist": s.artist,
                     "upload_year": s.upload_year,
                     "description": s.description,
@@ -1230,6 +1409,7 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
             {
                 "album": album_name,
                 "url": url,
+                "nico_url": nico_url,
                 "year": album_year,
                 "updated": datetime.now().isoformat(),
                 "songs": final_songs,
@@ -1247,57 +1427,69 @@ def sync(url: str, check_sb: bool = False, check_lyrics: bool = False, check_thu
 # ============================================================
 # Entry
 # ============================================================
+def parse_args(argv: list[str]) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="YouTube + Niconico Playlist Downloader",
+        add_help=True,
+    )
+    parser.add_argument(
+        "-c",
+        "--check",
+        action="store_true",
+        help="Check existing songs for SponsorBlock changes, missing lyrics, AND missing/corrupt thumbnails",
+    )
+    parser.add_argument(
+        "--check-sb",
+        action="store_true",
+        help="Check existing songs for SponsorBlock changes only",
+    )
+    parser.add_argument(
+        "--check-lyrics",
+        action="store_true",
+        help="Check existing songs for missing lyrics only",
+    )
+    parser.add_argument(
+        "--check-thumbnail",
+        action="store_true",
+        help="Check existing songs for missing/corrupt thumbnails only",
+    )
+    parser.add_argument(
+        "--wipe-lyrics",
+        action="store_true",
+        help="Delete all .lrc files and embedded lyrics, then re-fetch for all songs",
+    )
+    parser.add_argument(
+        "--wipe-thumbnail",
+        action="store_true",
+        help="Strip all embedded thumbnails and re-embed for all songs",
+    )
+    parser.add_argument(
+        "target",
+        nargs="?",
+        help="Playlist URL or alias (homebrew/h, topgrade/t, kyuKurarin/k)",
+    )
+    return parser.parse_args(argv)
+
+
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    check_sb = False
-    check_lyrics = False
-    check_thumbnail = False
-    wipe_lyrics = False
-    wipe_thumbnail = False
+    opts = parse_args(sys.argv[1:])
 
-    # -c / --check is a shorthand for --check-sb, --check-lyrics, AND --check-thumbnail
-    for flag in ("-c", "--check"):
-        if flag in args:
-            check_sb = True
-            check_lyrics = True
-            check_thumbnail = True
-            args.remove(flag)
+    check_sb = opts.check or opts.check_sb
+    check_lyrics = opts.check or opts.check_lyrics
+    check_thumbnail = opts.check or opts.check_thumbnail
 
-    if "--check-sb" in args:
-        check_sb = True
-        args.remove("--check-sb")
-
-    if "--check-lyrics" in args:
-        check_lyrics = True
-        args.remove("--check-lyrics")
-
-    if "--check-thumbnail" in args:
-        check_thumbnail = True
-        args.remove("--check-thumbnail")
-
-    if "--wipe-lyrics" in args:
-        wipe_lyrics = True
-        args.remove("--wipe-lyrics")
-
-    if "--wipe-thumbnail" in args:
-        wipe_thumbnail = True
-        args.remove("--wipe-thumbnail")
-
-    if len(args) == 0:
+    if not opts.target:
         cwd = Path.cwd().name
         url = DIR_ALIASES.get(cwd)
         if not url:
             console.print(
                 "[red]Usage:[/red] ./yt.py [-c|--check] [--check-sb] "
-                "[--check-lyrics] [--wipe-lyrics] [url|alias]"
+                "[--check-lyrics] [--check-thumbnail] [--wipe-lyrics] [--wipe-thumbnail] [url|alias]"
             )
             sys.exit(1)
         console.log(f"[dim]Auto-detected: {cwd}[/dim]")
     else:
-        arg = args[0]
-        if arg in ("-h", "--help"):
-            print(__doc__)
-            sys.exit(0)
+        arg = opts.target
         url = ALIASES.get(
             arg, arg if "youtube.com" in arg or "youtu.be" in arg else None
         )
@@ -1305,18 +1497,23 @@ if __name__ == "__main__":
             console.print(f"[red]Unknown alias or URL:[/red] {arg}")
             sys.exit(1)
 
-    if wipe_lyrics:
+    if opts.wipe_lyrics:
         console.log("[yellow]Wiping all lyrics...[/yellow]")
         wipe_all_lyrics(Path.cwd())
         check_lyrics = True
 
-    if wipe_thumbnail:                                      # NEW
+    if opts.wipe_thumbnail:
         console.log("[yellow]Wiping all thumbnails...[/yellow]")
         wipe_all_thumbnails(Path.cwd())
-        check_thumbnail = True                              # force re-embed on sync
+        check_thumbnail = True
 
     try:
-        sync(url, check_sb=check_sb, check_lyrics=check_lyrics, check_thumbnail=check_thumbnail)
+        sync(
+            url,
+            check_sb=check_sb,
+            check_lyrics=check_lyrics,
+            check_thumbnail=check_thumbnail,
+        )
     except KeyboardInterrupt:
         console.print("\n[yellow]Interrupted.[/yellow]")
         cleanup(Path.cwd())
