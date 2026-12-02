@@ -1,15 +1,8 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "ループザ"
-      }
-    },
-    {
-      "contains": {
-        "title": "Looping the"
-      }
-    }
+    { "contains": { "title": "ループザ" } },
+    { "contains": { "title": "ルーム" } },
+    { "contains": { "title": "Looping the" } }
   ],
   "sort": "-dateadded"
 }

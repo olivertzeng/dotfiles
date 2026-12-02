@@ -1,140 +1,32 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "東方"
-      }
-    },
-    {
-      "contains": {
-        "title": "Touhou"
-      }
-    },
-    {
-      "contains": {
-        "title": "幻想郷"
-      }
-    },
-    {
-      "contains": {
-        "title": "Bad Apple"
-      }
-    },
-    {
-      "contains": {
-        "title": "チルノ"
-      }
-    },
-    {
-      "contains": {
-        "title": "Phantasmagoria"
-      }
-    },
-    {
-      "contains": {
-        "title": "Scarlet Devil"
-      }
-    },
-    {
-      "contains": {
-        "title": "紅魔"
-      }
-    },
-    {
-      "contains": {
-        "title": "Remilia"
-      }
-    },
-    {
-      "contains": {
-        "title": "咲夜"
-      }
-    },
-    {
-      "contains": {
-        "title": "霊夢"
-      }
-    },
-    {
-      "contains": {
-        "title": "魔理沙"
-      }
-    },
-    {
-      "contains": {
-        "title": "幽々子"
-      }
-    },
-    {
-      "contains": {
-        "title": "Marisa"
-      }
-    },
-    {
-      "contains": {
-        "title": "Reimu"
-      }
-    },
-    {
-      "contains": {
-        "artist": "東方"
-      }
-    },
-    {
-      "contains": {
-        "artist": "Touhou"
-      }
-    },
-    {
-      "contains": {
-        "title": "Cirno"
-      }
-    },
-    {
-      "is": {
-        "title": "きゅうさなりん"
-      }
-    },
-    {
-      "is": {
-        "title": "초 : 역전 · 오브 · 재판"
-      }
-    },
-    {
-      "is": {
-        "title": "(ﾟ∀ﾟ)o彡゜らいあー！だんさー！"
-      }
-    },
-    {
-      "contains": {
-        "title": "オブ・ナイツ"
-      }
-    },
-    {
-      "contains": {
-        "title": "ミル"
-      }
-    },
-    {
-      "inPlaylist": {
-        "id": "knZtede4RNswCoPYiJp66Y"
-      }
-    },
-    {
-      "inPlaylist": {
-        "id": "27rP9yneRGH7mLQ9kk2Fg4"
-      }
-    },
-    {
-      "inPlaylist": {
-        "id": "DZQUBePNLNivbS5iZ2UuI2"
-      }
-    },
-    {
-      "inPlaylist": {
-        "id": "4AFMedzUnc6NmOBUI9Z1kN"
-      }
-    }
+    { "contains": { "title": "東方" } },
+    { "contains": { "title": "Touhou" } },
+    { "contains": { "title": "幻想郷" } },
+    { "contains": { "title": "Bad Apple" } },
+    { "contains": { "title": "チルノ" } },
+    { "contains": { "title": "Phantasmagoria" } },
+    { "contains": { "title": "Scarlet Devil" } },
+    { "contains": { "title": "紅魔" } },
+    { "contains": { "title": "Remilia" } },
+    { "contains": { "title": "咲夜" } },
+    { "contains": { "title": "霊夢" } },
+    { "contains": { "title": "魔理沙" } },
+    { "contains": { "title": "幽々子" } },
+    { "contains": { "title": "Marisa" } },
+    { "contains": { "title": "Reimu" } },
+    { "contains": { "artist": "東方" } },
+    { "contains": { "artist": "Touhou" } },
+    { "contains": { "title": "Cirno" } },
+    { "is": { "title": "きゅうさなりん" } },
+    { "is": { "title": "초 : 역전 · 오브 · 재판" } },
+    { "is": { "title": "(ﾟ∀ﾟ)o彡゜らいあー！だんさー！" } },
+    { "contains": { "title": "オブ・ナイツ" } },
+    { "contains": { "title": "ミル" } },
+    { "inPlaylist": { "path": "Chirumiru.nsp" } },
+    { "inPlaylist": { "path": "Cirno's Perfect Math Class.nsp" } },
+    { "inPlaylist": { "path": "Sakuya.nsp" } },
+    { "inPlaylist": { "path": "United Nations.nsp" } }
   ],
   "sort": "-dateadded"
 }

@@ -1,125 +1,29 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "Oshama"
-      }
-    },
-    {
-      "contains": {
-        "title": "FREEDOM"
-      }
-    },
-    {
-      "contains": {
-        "title": "Scramble"
-      }
-    },
-    {
-      "contains": {
-        "title": "Muse Dash"
-      }
-    },
-    {
-      "contains": {
-        "title": "maimai"
-      }
-    },
-    {
-      "contains": {
-        "title": "マイマイ"
-      }
-    },
-    {
-      "contains": {
-        "title": "チュウニズム"
-      }
-    },
-    {
-      "contains": {
-        "title": "CHUNITHM"
-      }
-    },
-    {
-      "contains": {
-        "title": "オンゲキ"
-      }
-    },
-    {
-      "contains": {
-        "title": "ONGEKI"
-      }
-    },
-    {
-      "contains": {
-        "title": "Arcaea"
-      }
-    },
-    {
-      "contains": {
-        "title": "Phigros"
-      }
-    },
-    {
-      "contains": {
-        "title": "プロセカ"
-      }
-    },
-    {
-      "contains": {
-        "title": "SDVX"
-      }
-    },
-    {
-      "contains": {
-        "title": "太鼓"
-      }
-    },
-    {
-      "contains": {
-        "title": "音ゲー"
-      }
-    },
-    {
-      "contains": {
-        "artist": "maimai"
-      }
-    },
-    {
-      "contains": {
-        "title": "TJ.hangneil"
-      }
-    },
-    {
-      "contains": {
-        "title": "sasakure.UK"
-      }
-    },
-    {
-      "contains": {
-        "title": "rintaro soma"
-      }
-    },
-    {
-      "is": {
-        "artist": "t+pazolite"
-      }
-    },
-    {
-      "is": {
-        "artist": "9MAO a.k.a. 玖毛"
-      }
-    },
-    {
-      "is": {
-        "title": "Garigari Samushi - larva (Official MV)"
-      }
-    },
-    {
-      "inPlaylist": {
-        "id": "GEAaKjRnNeb2XR9mTeywZ4"
-      }
-    }
+    { "contains": { "artist": "maimai" } },
+    { "contains": { "title": "Arcaea" } },
+    { "contains": { "title": "CHUNITHM" } },
+    { "contains": { "title": "FREEDOM" } },
+    { "contains": { "title": "Muse Dash" } },
+    { "contains": { "title": "ONGEKI" } },
+    { "contains": { "title": "Oshama" } },
+    { "contains": { "title": "Phigros" } },
+    { "contains": { "title": "SDVX" } },
+    { "contains": { "title": "Scramble" } },
+    { "contains": { "title": "TJ.hangneil" } },
+    { "contains": { "title": "maimai" } },
+    { "contains": { "title": "rintaro soma" } },
+    { "contains": { "title": "sasakure.UK" } },
+    { "contains": { "title": "オンゲキ" } },
+    { "contains": { "title": "チュウニズム" } },
+    { "contains": { "title": "プロセカ" } },
+    { "contains": { "title": "マイマイ" } },
+    { "contains": { "title": "太鼓" } },
+    { "contains": { "title": "音ゲー" } },
+    { "inPlaylist": { "path": "Tadaima.nsp" } },
+    { "is": { "artist": "9MAO a.k.a. 玖毛" } },
+    { "is": { "artist": "t+pazolite" } },
+    { "is": { "title": "Garigari Samushi - larva (Official MV)" } }
   ],
   "sort": "-dateadded"
 }

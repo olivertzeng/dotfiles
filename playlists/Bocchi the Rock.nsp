@@ -1,117 +1,31 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "Bocchi"
-      }
-    },
-    {
-      "contains": {
-        "title": "結束"
-      }
-    },
-    {
-      "contains": {
-        "title": "Kessoku"
-      }
-    },
-    {
-      "contains": {
-        "title": "後藤"
-      }
-    },
-    {
-      "contains": {
-        "artist": "結束バンド"
-      }
-    },
-    {
-      "contains": {
-        "artist": "Kessoku"
-      }
-    },
-    {
-      "contains": {
-        "title": "Gotoh"
-      }
-    },
-    {
-      "contains": {
-        "title": "Gotou"
-      }
-    },
-    {
-      "contains": {
-        "title": "山田"
-      }
-    },
-    {
-      "contains": {
-        "title": "喜多"
-      }
-    },
-    {
-      "contains": {
-        "title": "虹夏"
-      }
-    },
-    {
-      "contains": {
-        "title": "ひとり"
-      }
-    },
-    {
-      "contains": {
-        "title": "ヒトーリン"
-      }
-    },
-    {
-      "contains": {
-        "title": "孤独摇滚"
-      }
-    },
-    {
-      "contains": {
-        "title": "孤獨搖滾"
-      }
-    },
-    {
-      "contains": {
-        "title": "봇치"
-      }
-    },
-    {
-      "is": {
-        "title": "にげたギターっ！！！"
-      }
-    },
-    {
-      "is": {
-        "title": "Masked BoBoBo"
-      }
-    },
-    {
-      "is": {
-        "title": "GIVE ME SEASON 2"
-      }
-    },
-    {
-      "is": {
-        "title": "라이어 히어로"
-      }
-    },
+    { "contains": { "title": "Bocchi" } },
+    { "contains": { "title": "結束" } },
+    { "contains": { "title": "Kessoku" } },
+    { "contains": { "title": "後藤" } },
+    { "contains": { "title": "ゴト" } },
+    { "contains": { "artist": "結束バンド" } },
+    { "contains": { "artist": "Kessoku" } },
+    { "contains": { "title": "Gotoh" } },
+    { "contains": { "title": "Gotou" } },
+    { "contains": { "title": "山田" } },
+    { "contains": { "title": "喜多" } },
+    { "contains": { "title": "虹夏" } },
+    { "contains": { "title": "ひとり" } },
+    { "contains": { "title": "ヒトーリン" } },
+    { "contains": { "title": "孤独摇滚" } },
+    { "contains": { "title": "孤獨搖滾" } },
+    { "contains": { "title": "봇치" } },
+    { "is": { "title": "にげたギターっ！！！" } },
+    { "is": { "title": "Masked BoBoBo" } },
+    { "is": { "title": "GIVE ME SEASON 2" } },
+    { "is": { "title": "24時間！いつでも■is■." } },
+    { "is": { "title": "라이어 히어로" } },
     {
       "all": [
-        {
-          "notContains": {
-            "title": "きゅうくらぼっさ"
-          }
-        },
-        {
-          "contains": {
-            "title": "ぼ"
-          }
-        }
+        { "notContains": { "title": "きゅうくらぼっさ" } },
+        { "contains": { "title": "ぼ" } }
       ]
     }
   ],

@@ -1,0 +1,8 @@
+{
+  "any": [
+    { "contains": { "artist": "自慢" } },
+    { "contains": { "artist": "Jiman" } },
+    { "is": { "title": "【合作】すねめっど" } }
+  ],
+  "sort": "-dateadded"
+}

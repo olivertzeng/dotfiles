@@ -2,27 +2,10 @@
   "all": [
     {
       "any": [
-        {
-          "contains": {
-            "title": "Yuyu"
-          }
-        },
-        {
-          "contains": {
-            "title": "ゆゆ"
-          }
-        },
-        {
-          "is": {
-            "title": "Wahaha-!"
-          }
-        }
+        { "contains": { "title": "Yuyu" } },
+        { "contains": { "title": "ゆゆ" } },
+        { "is": { "title": "Wahaha-!" } }
       ]
-    },
-    {
-      "notInPlaylist": {
-        "id": "XqJBmGRQmlOBgPQGQ6rfl8"
-      }
     }
   ],
   "sort": "-dateadded"

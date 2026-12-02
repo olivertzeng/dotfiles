@@ -1,31 +1,12 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "oris"
-      }
-    },
+    { "contains": { "title": "oris" } },
+    { "contains": { "title": "りス" } },
     {
       "all": [
-        {
-          "isNot": {
-            "title": "【Blue Archive・天童アリス】⚡你能忍受愛麗絲的洗腦麼⚡邦邦卡邦⚡"
-          }
-        },        {
-          "isNot": {
-            "title": "可愛くてごめん + クリスマス - HoneyWorks Piano arrange Ver. / Covered by A2"
-          }
-        },
-        {
-          "isNot": {
-            "title": "チルミルアリス"
-          }
-        },
-        {
-          "contains": {
-            "title": "リス"
-          }
-        }
+        { "notContains": { "title": "アリス" } },
+        { "notContains": { "title": "クリス" } },
+        { "contains": { "title": "リス" } }
       ]
     }
   ],

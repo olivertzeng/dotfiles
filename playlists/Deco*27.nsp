@@ -1,60 +1,16 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "DECO*27"
-      }
-    },
-    {
-      "contains": {
-        "title": "DECO27"
-      }
-    },
-    {
-      "contains": {
-        "artist": "DECO*27"
-      }
-    },
-    {
-      "contains": {
-        "artist": "DECO27"
-      }
-    },
-    {
-      "contains": {
-        "title": "Ultimate Senpai"
-      }
-    },
-    {
-      "contains": {
-        "title": "ンパイ"
-      }
-    },
-    {
-      "contains": {
-        "title": "アルティメット"
-      }
-    },
-    {
-      "contains": {
-        "title": "デビルじゃないもん"
-      }
-    },
-    {
-      "contains": {
-        "title": "(not) a devil"
-      }
-    },
-    {
-      "inPlaylist": {
-        "id": "TCs2KSCZyfIsV390M4loec"
-      }
-    },
-    {
-      "inPlaylist": {
-        "id": "VRph9V7f31ZWE57tVhbCg5"
-      }
-    }
+    { "contains": { "artist": "DECO*27" } },
+    { "contains": { "artist": "DECO27" } },
+    { "contains": { "title": "(not) a devil" } },
+    { "contains": { "title": "DECO*27" } },
+    { "contains": { "title": "DECO27" } },
+    { "contains": { "title": "Ultimate Senpai" } },
+    { "contains": { "title": "アルティメット" } },
+    { "contains": { "title": "デビルじゃないもん" } },
+    { "contains": { "title": "ンパイ" } },
+    { "inPlaylist": { "path": "Monitoring.nsp" } },
+    { "inPlaylist": { "path": "Rabbit Hole.nsp" } }
   ],
   "sort": "-dateadded"
 }

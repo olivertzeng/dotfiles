@@ -1,214 +1,59 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "TF2"
-      }
-    },
-    {
-      "contains": {
-        "title": "Team Fortress"
-      }
-    },
-    {
-      "is": {
-        "title": "Pop Star (US Version) - Kirby 64: The Crystal Shards"
-      }
-    },
-    {
-      "is": {
-        "title": "Hey! Look at me, Ma'yim Mayim"
-      }
-    },
-    {
-      "is": {
-        "title": "surprise_butsecks_(technohandzup_2012_supermix)"
-      }
-    },
-    {
-      "is": {
-        "title": "Title Theme (Beta Mix) - Crazy Frog Racer 2"
-      }
-    },
-    {
-      "is": {
-        "title": "Oppression (Beta Mix) - Cave Story"
-      }
-    },
-    {
-      "is": {
-        "title": "Password (Mega Man 2) (PC Version) - Mega Man Legacy Collection"
-      }
-    },
-    {
-      "is": {
-        "title": "Troika Retro - Tetris DS (THQ) (Unreleased)"
-      }
-    },
-    {
-      "is": {
-        "title": "A Mood Like This (And That Mood Is Wacky)"
-      }
-    },
-    {
-      "is": {
-        "title": "Bulletcore"
-      }
-    },
-    {
-      "contains": {
-        "artist": "TAWASI"
-      }
-    },
+    { "contains": { "artist": "TAWASI" } },
+    { "contains": { "title": "Demoman" } },
+    { "contains": { "title": "SFM" } },
+    { "contains": { "title": "Sandvich" } },
+    { "contains": { "title": "Scout" } },
+    { "contains": { "title": "Sniper" } },
+    { "contains": { "title": "TF2" } },
+    { "contains": { "title": "Team Fortress" } },
+    { "is": { "title": "Bonkumiru" } },
+    { "is": { "title": "Bulletcore" } },
+    { "is": { "title": "Engimiru" } },
+    { "is": { "title": "LazyPurple - Intruder Alert/Penis Music" } },
+    { "is": { "title": "Pissumiru" } },
+    { "is": { "title": "SEN-TRY Disco" } },
+    { "is": { "title": "Sandwichmiru" } },
+    { "is": { "title": "Snortumiru" } },
+    { "is": { "title": "Ubermiru" } },
+    { "is": { "title": "鉄道爆破 me！" } },
     {
       "all": [
-        {
-          "contains": {
-            "title": "Blu "
-          }
-        },
-        {
-          "notContains": {
-            "title": "Blu Ray"
-          }
-        }
+        { "contains": { "title": "Blu " } },
+        { "notContains": { "title": "Blu Ray" } }
       ]
     },
     {
-      "is": {
-        "title": "LazyPurple - Intruder Alert/Penis Music"
-      }
-    },
-    {
-      "is": {
-        "title": "Watch Me Dance! (OST Version) - Shovel Knight"
-      }
-    },
-    {
-      "is": {
-        "title": "Combat - Warhammer: Shadow of the Horned Rat"
-      }
-    },
-    {
-      "is": {
-        "title": "SEN-TRY Disco"
-      }
-    },
-    {
-      "contains": {
-        "title": "Demoman"
-      }
-    },
-    {
-      "contains": {
-        "title": "Scout"
-      }
-    },
-    {
-      "contains": {
-        "title": "Sniper"
-      }
-    },
-    {
-      "is": {
-        "title": "Pissumiru"
-      }
-    },
-    {
-      "is": {
-        "title": "Sandwichmiru"
-      }
-    },
-    {
-      "contains": {
-        "title": "Sandvich"
-      }
-    },
-    {
-      "is": {
-        "title": "Engimiru"
-      }
-    },
-    {
-      "is": {
-        "title": "Meet the Machine"
-      }
-    },
-    {
-      "is": {
-        "title": "He's Right Behind Me, Isn't He?"
-      }
-    },
-    {
-      "is": {
-        "title": "DOCTOR-ASSISTED TRAUMA"
-      }
-    },
-    {
-      "is": {
-        "title": "Bonkumiru"
-      }
-    },
-    {
-      "is": {
-        "title": "Snortumiru"
-      }
-    },
-    {
-      "is": {
-        "title": "Ubermiru"
-      }
-    },
-    {
-      "contains": {
-        "title": "SFM"
-      }
-    },
-    {
       "all":[
-        {
-          "is":{
-            "artist": "SilvaGunner"
-          }
-        },
+        { "is":{ "artist": "SilvaGunner" } },
         {
           "any":[
-            {
-              "is":{
-                "title":"Flowering Night (US Version) - Touhou 9: Phantasmagoria of Flower View"
-              }
-            },
-            {
-              "is":{
-                "title":"Fire Emblem - Super Smash Bros. Brawl"
-              }
-            }
+            { "is": { "title": "A Mood Like This (And That Mood Is Wacky)" } },
+            { "is": { "title": "Meet the Machine" } },
+            { "is": { "title": "Combat - Warhammer: Shadow of the Horned Rat" } },
+            { "is": { "title": "DOCTOR-ASSISTED TRAUMA" } },
+            { "is": { "title": "He's Right Behind Me, Isn't He?" } },
+            { "is": { "title": "Hey! Look at me, Ma'yim Mayim" } },
+            { "is": { "title": "Oppression (Beta Mix) - Cave Story" } },
+            { "is": { "title": "Password (Mega Man 2) (PC Version) - Mega Man Legacy Collection" } },
+            { "is": { "title": "Pop Star (US Version) - Kirby 64: The Crystal Shards" } },
+            { "is": { "title": "Title Theme (Beta Mix) - Crazy Frog Racer 2" } },
+            { "is": { "title": "Troika Retro - Tetris DS (THQ) (Unreleased)" } },
+            { "is": { "title": "Watch Me Dance! (OST Version) - Shovel Knight" } },
+            { "is": { "title": "surprise_butsecks_(technohandzup_2012_supermix)" } },
+            { "is":{ "title":"Flowering Night (US Version) - Touhou 9: Phantasmagoria of Flower View" } },
+            { "is":{ "title":"Fire Emblem - Super Smash Bros. Brawl" } }
           ]
         }
       ]
     },
     {
       "all": [
-        {
-          "notContains": {
-            "title": "Spy x Family"
-          }
-        },
-        {
-          "notContains": {
-            "title": "SpyxFamily"
-          }
-        },
-        {
-          "contains": {
-            "title": "Spy"
-          }
-        },
-        {
-          "notContains": {
-            "title": "SPY×FAMILY"
-          }
-        }
+        { "notContains": { "title": "Spy x Family" } },
+        { "notContains": { "title": "SpyxFamily" } },
+        { "contains": { "title": "Spy" } },
+        { "notContains": { "title": "SPY×FAMILY" } }
       ]
     }
   ],
