@@ -1,0 +1,10 @@
+{
+  "any": [
+    { "contains": { "title": "アリス" } },
+    { "contains": { "title": "淫夢" } },
+    { "contains": { "title": "INMU" } },
+    { "is": { "title": "WINDOWS KING" } },
+    { "is": { "title": "【音MAD】Z KING" } }
+  ],
+  "sort": "-dateadded"
+}
