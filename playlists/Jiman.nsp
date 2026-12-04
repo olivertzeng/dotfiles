@@ -2,7 +2,8 @@
   "any": [
     { "contains": { "title": "自慢" } },
     { "contains": { "title": "流れている曲" } },
-    { "is": { "artist": "Jiman" } },
+    { "contains": { "title": "Jiman" } },
+    { "is": { "artist": "わたぴー" } },
     { "is": { "title": "【合作】すねめっど" } }
   ],
   "sort": "-dateadded"
