@@ -1,101 +1,37 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "라이어"
-      }
-    },
-    {
-      "contains": {
-        "title": "댄서"
-      }
-    },
-    {
-      "contains": {
-        "title": "Liar"
-      }
-    },
-    {
-      "contains": {
-        "title": "舞者"
-      }
-    },
-    {
-      "contains": {
-        "title": "ダンサー"
-      }
-    },
-    {
-      "is": {
-        "title": "デデデーヘイカー【音MAD】"
-      }
-    },
-    {
-      "is": {
-        "title": "(ﾟ∀ﾟ)o彡゜らいあー！だんさー！"
-      }
-    },
+    { "contains": { "title": "라이어" } },
+    { "contains": { "title": "댄서" } },
+    { "contains": { "title": "Liar" } },
+    { "contains": { "title": "舞者" } },
+    { "contains": { "title": "ダンサー" } },
+    { "is": { "title": "デデデーヘイカー【音MAD】" } },
+    { "is": { "title": "(ﾟ∀ﾟ)o彡゜らいあー！だんさー！" } },
     {
       "all": [
-        {
-          "contains": {
-            "title": "ライ"
-          }
-        },
-        {
-          "notContains": {
-            "title": "メズマライ"
-          }
-        },
-        {
-          "notContains": {
-            "title": "ライド"
-          }
-        }
+        { "contains": { "title": "ライ" } },
+        { "notContains": { "title": "メズマライ" } },
+        { "notContains": { "title": "ライド" } }
       ]
     },
     {
       "all": [
-        {
-          "contains": {
-            "title": "Dancer"
-          }
-        },
-        {
-          "isNot": {
-            "title": "Om and On (OST Version) - Rift of the NecroDancer"
-          }
-        }
+        { "contains": { "title": "Dancer" } },
+        { "isNot": { "title": "Om and On (OST Version) - Rift of the NecroDancer" } }
       ]
     },
     {
       "all":[
-        {
-          "is":{
-            "artist": "KasaneGunner"
-          }
-        },
+        { "is":{ "artist": "KasaneGunner" } },
         {
           "any":[
-            {
-              "is": {
-                "title": "We Are Number One - LazyTown: The Video Game"
-              }
-            }
+            { "is": { "title": "We Are Number One - LazyTown: The Video Game" } }
           ]
         }
       ]
     },
-    {
-      "is": {
-        "title": "Fujita Kotone"
-      }
-    },
-    {
-      "is": {
-        "title": "らいあー☆ちゃんねる"
-      }
-    },
+    { "is": { "title": "Fujita Kotone" } },
+    { "is": { "title": "らいあー☆ちゃんねる" } },
     { "is": { "title": "プリンを、二つも食べちゃいます！" } },
     { "is": { "title": "(거짓말)" } },
     { "is": { "title": "オームロシスター(320kbps版)" } },
