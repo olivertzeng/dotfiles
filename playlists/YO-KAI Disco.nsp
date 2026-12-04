@@ -1,0 +1,6 @@
+{
+  "any": [
+    { "contains": { "title": "Disco" } }
+  ],
+  "sort": "-dateadded"
+}

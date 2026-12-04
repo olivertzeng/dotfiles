@@ -5,9 +5,14 @@
     { "contains": { "title": "アリス" } },
     { "contains": { "title": "天童" } },
     { "contains": { "title": "枕がデ" } },
+    { "contains": { "title": "イキスギィ" } },
     { "contains": { "title": "淫夢" } },
     { "is": { "title": "WINDOWS KING" } },
-    { "is": { "title": "【音MAD】Z KING" } }
+    { "is": { "title": "【音MAD】Z KING" } },
+    "all": [
+        { "is": { "title": "ナイト ・ オブ ・ ナイツ" } },
+        { "is": { "artist": "甘味" } }
+    ]
   ],
   "sort": "-dateadded"
 }

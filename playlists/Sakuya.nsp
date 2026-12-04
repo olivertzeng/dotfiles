@@ -1,25 +1,9 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "Night of Knights"
-      }
-    },
-    {
-      "contains": {
-        "title": "Nights of Nights"
-      }
-    },
-    {
-      "contains": {
-        "title": "オブ・ナイツ"
-      }
-    },
-    {
-      "contains": {
-        "title": "Flowering Night"
-      }
-    },
+    { "contains": { "title": "Night of Knights" } },
+    { "contains": { "title": "Nights of Nights" } },
+    { "contains": { "title": "オブ・ナイツ" } },
+    { "contains": { "title": "Flowering Night" } },
     { "is": { "title": "ﾅｲﾂﾀﾝﾋﾟﾝ" } }
   ],
   "sort": "-dateadded"
