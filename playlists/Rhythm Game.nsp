@@ -20,6 +20,7 @@
     { "contains": { "title": "マイマイ" } },
     { "contains": { "title": "太鼓" } },
     { "contains": { "title": "音ゲー" } },
+    { "inPlaylist": { "path": "Oshama Scramble.nsp" } },
     { "inPlaylist": { "path": "Tadaima.nsp" } },
     { "is": { "artist": "9MAO a.k.a. 玖毛" } },
     { "is": { "artist": "t+pazolite" } },

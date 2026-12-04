@@ -1,27 +1,11 @@
 {
   "all": [
-    {
-      "isNot": {
-        "album": "kyuKurarin"
-      }
-    },
+    { "isNot": { "album": "kyuKurarin" } },
     {
       "any": [
-        {
-          "contains": {
-            "title": "ック"
-          }
-        },
-        {
-          "contains": {
-            "title": "Ego Rock"
-          }
-        },
-        {
-          "is": {
-            "title": "[합작단품] 츠루기 - 오버 록"
-          }
-        }
+        { "contains": { "title": "ック" } },
+        { "contains": { "title": "Ego Rock" } },
+        { "is": { "title": "[합작단품] 츠루기 - 오버 록" } }
       ]
     }
   ],

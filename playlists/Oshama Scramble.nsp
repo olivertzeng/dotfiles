@@ -1,0 +1,7 @@
+{
+  "any": [
+    { "contains": { "title": "Oshama" } },
+    { "contains": { "title": "ramble" } }
+  ],
+  "sort": "-dateadded"
+}
