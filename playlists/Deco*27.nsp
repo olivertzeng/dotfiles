@@ -10,7 +10,8 @@
     { "contains": { "title": "デビルじゃないもん" } },
     { "contains": { "title": "ンパイ" } },
     { "inPlaylist": { "path": "Monitoring.nsp" } },
-    { "inPlaylist": { "path": "Rabbit Hole.nsp" } }
+    { "inPlaylist": { "path": "Rabbit Hole.nsp" } },
+    { "inPlaylist": { "path": "The Vampire.nsp" } }
   ],
   "sort": "-dateadded"
 }

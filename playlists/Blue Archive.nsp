@@ -6,9 +6,11 @@
     { "contains": { "title": "HIGH5LANDER" } },
     { "contains": { "title": "Mika" } },
     { "contains": { "title": "Pixel_Time" } },
+    { "contains": { "title": "Rumi" } },
     { "contains": { "title": "Usagi Flap" } },
     { "contains": { "title": "Yoster" } },
     { "contains": { "title": "nwelcome" } },
+    { "contains": { "title": "イブキ" } },
     { "contains": { "title": "カリフォ" } },
     { "contains": { "title": "コユキ" } },
     { "contains": { "title": "シナリオできた" } },
@@ -19,9 +21,9 @@
     { "contains": { "title": "二つも食べちゃいます" } },
     { "contains": { "title": "코유키" } },
     { "contains": { "title": "호시노" } },
+    { "inPlaylist": { "path": "Inmu.nsp" } },
     { "inPlaylist": { "path": "Natsui.nsp" } },
     { "inPlaylist": { "path": "Nigga.nsp" } },
-    { "inPlaylist": { "path": "Inmu.nsp" } },
     { "inPlaylist": { "path": "Problem Solver 68.nsp" } },
     { "inPlaylist": { "path": "Tsurugi.nsp" } },
     { "is": { "artist": "saklz" } },
@@ -34,7 +36,11 @@
     { "is": { "title": "おじかんいただくらりん" } },
     { "is": { "title": "ライアールダンサー" } },
     { "is": { "title": "鉄道爆破 me！" } },
-    { "is": { "title": "싸이의 예고장 ~오빠의 저택과 강남이 머무는 곳~" } }
+    { "is": { "title": "싸이의 예고장 ~오빠의 저택과 강남이 머무는 곳~" } },
+    "all": [
+        { "is": { "artist": "役満不満感" } },
+        { "is": { "title": "ヴァンパイア【合作単品】" } }
+    ]
   ],
   "sort": "-dateadded"
 }

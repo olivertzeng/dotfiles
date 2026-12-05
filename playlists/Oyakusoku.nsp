@@ -1,0 +1,12 @@
+{
+  "any": [
+    { "contains": { "title": "oyakusoku" } },
+    { "contains": { "title": "おやくそく" } },
+    { "contains": { "title": "ヂィスク" } },
+    { "contains": { "title": "ドラえもん" } },
+    { "contains": { "title": "ドラグトレイン" } },
+    { "contains": { "title": "ベノム/かいりきドラ" } },
+    { "is": { "artist": "69MAN" } }
+  ],
+  "sort": "-dateadded"
+}

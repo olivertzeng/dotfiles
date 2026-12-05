@@ -1,70 +1,23 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": " Ruma "
-      }
-    },
-    {
-      "contains": {
-        "title": "ルマ"
-      }
-    },
-    {
-      "contains": {
-        "title": "ruma_win"
-      }
-    },
-    {
-      "is": {
-        "title": "んえ～っとですねータマてって名前は玉手箱が由来でして"
-      }
-    },
-    {
-      "is": {
-        "title": "カゲ/結束ベア"
-      }
-    },
-    {
-      "is": {
-        "title": "ナオヤ／ぜんいんベア"
-      }
-    },
-    {
-      "is": {
-        "title": "【音MAD】ドア / 岸辺露伴"
-      }
-    },
-    {
-      "is": {
-        "title": "【コメ付き】ロハン"
-      }
-    },
-    {
-      "is": {
-        "title": "【音MAD】ラブ／UNDERTALE"
-      }
-    },
-    {
-      "is": {
-        "title": "【音MAD】エマ ／ あぶりビン"
-      }
-    },
-    {
-      "is": {
-        "title": "【Z会】ユウマ／勉強シロイド"
-      }
-    },
-    {
-      "is": {
-        "title": "クルー / かいぎでペア"
-      }
-    },
-    {
-      "contains": {
-        "title": "ルマ"
-      }
-    }
+    { "contains": { "title": " Ruma " } },
+    { "contains": { "title": "ruma_win" } },
+    { "contains": { "title": "ルマ" } },
+    { "is": { "title": " Rumi / Kairiki Mina" } },
+    { "is": { "title": " ジマン / スネ夫が自慢話をするときに流れている曲" } },
+    { "is": { "title": " ロハン／へぶんずドア feat.岸辺露伴は動かない（ドラマ版）" } },
+    { "is": { "title": "【Z会】ユウマ／勉強シロイド" } },
+    { "is": { "title": "【コメ付き】ロハン" } },
+    { "is": { "title": "【音MAD】エマ ／ あぶりビン" } },
+    { "is": { "title": "【音MAD】ドア / 岸辺露伴" } },
+    { "is": { "title": "【音MAD】ラブ／UNDERTALE" } },
+    { "is": { "title": "んえ～っとですねータマてって名前は玉手箱が由来でして" } },
+    { "is": { "title": "カゲ/結束ベア" } },
+    { "is": { "title": "クルー / かいぎでペア" } },
+    { "is": { "title": "ドラ／おやくそく" } },
+    { "is": { "title": "ナオヤ／ぜんいんベア" } },
+    { "is": { "title": "ルマツダ / 夜神月" } },
+    { "is": { "title": "ルマツダ／そうせいキラ【合作単品】" } }
   ],
   "sort": "-dateadded"
 }
