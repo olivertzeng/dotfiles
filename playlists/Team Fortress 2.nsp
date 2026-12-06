@@ -2,6 +2,7 @@
   "any": [
     { "contains": { "artist": "TAWASI" } },
     { "contains": { "title": "Demoman" } },
+    { "contains": { "title": "Kazotsky" } },
     { "contains": { "title": "SFM" } },
     { "contains": { "title": "Sandvich" } },
     { "contains": { "title": "Scout" } },
