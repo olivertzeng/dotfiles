@@ -18,8 +18,8 @@ Options:
 import argparse
 import hashlib
 import json
+import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from threading import BoundedSemaphore
+from urllib.parse import parse_qs, urlparse
 
 import requests
 from mutagen.mp4 import MP4, MP4Cover
@@ -53,7 +54,12 @@ TIMEOUT = 300
 MAX_FILENAME_BYTES = 240  # Leave headroom under Linux NAME_MAX (255 bytes)
 
 CONFIG_PATH = Path.home() / ".config" / "yt-dlp" / "config"
+YT_API_KEY_PATH = Path.home() / ".config" / "yt-dlp" / "youtube_api_key"
 INDEX_FILE = ".yt_index.json"
+
+# True = newest added to playlist/mylist first when merging Niconico into YouTube order
+# False = oldest added first
+SORT_NEWEST_FIRST = True
 
 # Subtitle languages to fetch, ordered by preference for selection scoring
 LYRIC_SUB_LANGS = "en,en-orig,ja,zh-Hant,zh-TW,zh-Hans,zh-CN,zh"
@@ -83,13 +89,24 @@ NICO_PLAYLISTS: dict[str, str] = {
 
 PLAYLIST_YEAR: dict[str, str] = {
     "https://www.youtube.com/playlist?list=PLNv1Xy2Vg8K1kjniRx00Tbtqh7Ob30m5v": "2024",
-    "https://www.youtube.com/playlist?list=PLNv1Xy2Vg8K2foVHjRnuc3t44TGfeo0Ft": "2023",
+    "https://www.youtube.com/playlist?list=PLNv1Xy2Vg8K2foVHjRnuc3t44TGfeo0Ft": "2024",
     "https://www.youtube.com/playlist?list=PLNv1Xy2Vg8K33VK5QZdyZy6OUsLljItgp": "2025",
 }
 
 NICO_ID_RE = re.compile(r"^(?:sm|nm|so)\d+$")
 YT_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{11}$")
 ID_RE = re.compile(r"\[((?:sm|nm|so)\d+|[a-zA-Z0-9_-]{11})]")
+
+INVALID_TITLES: frozenset[str] = frozenset(
+    {
+        "",
+        "Unknown",
+        "[Deleted video]",
+        "[Private video]",
+        "[Unavailable video]",
+    }
+)
+INVALID_ARTISTS: frozenset[str] = frozenset({"", "Unknown", "NA", "None"})
 
 sb_sem = BoundedSemaphore(SB_CONCURRENCY)
 console = Console(highlight=False)
@@ -108,10 +125,12 @@ class RemoteSong:
     upload_year: str = ""
     description: str = ""
     thumbnail_url: str = ""
+    added_at: float = 0.0
+    source_order: int = 0
 
 
 # ============================================================
-# Source & ID Helpers
+# Source, ID & Validation Helpers
 # ============================================================
 def detect_source_from_id(vid: str) -> str:
     return "nicovideo" if NICO_ID_RE.match(vid) else "youtube"
@@ -122,6 +141,48 @@ def get_video_url(vid: str, source: str | None = None) -> str:
     if src == "nicovideo":
         return f"https://www.nicovideo.jp/watch/{vid}"
     return f"https://www.youtube.com/watch?v={vid}"
+
+
+def is_valid_title(title: str | None) -> bool:
+    return bool(title and title.strip() not in INVALID_TITLES)
+
+
+def is_valid_artist(artist: str | None) -> bool:
+    return bool(artist and artist.strip() not in INVALID_ARTISTS)
+
+
+def _extract_title_from_filename(path: Path, vid: str) -> str:
+    stem = path.stem
+    m = re.match(r"^(?:\d+\s*-\s*)?(.*?)\s*\[" + re.escape(vid) + r"\]$", stem)
+    if m:
+        candidate = m.group(1).strip()
+        if is_valid_title(candidate):
+            return candidate
+    return ""
+
+
+def backfill_from_local(song: RemoteSong, path: Path) -> None:
+    """Fallback: recover title/artist from existing local .m4a tags or filename."""
+    if is_valid_title(song.title) and is_valid_artist(song.artist):
+        return
+    try:
+        audio = MP4(path)
+        tags = audio.tags or {}
+        if not is_valid_title(song.title):
+            nam = tags.get("\xa9nam", [])
+            if nam and is_valid_title(nam[0]):
+                song.title = nam[0].strip()
+        if not is_valid_artist(song.artist):
+            art = tags.get("\xa9ART", [])
+            if art and is_valid_artist(art[0]):
+                song.artist = art[0].strip()
+    except Exception:
+        pass
+
+    if not is_valid_title(song.title):
+        fname_title = _extract_title_from_filename(path, song.id)
+        if fname_title:
+            song.title = fname_title
 
 
 def truncate_utf8(text: str, max_bytes: int, suffix: str = "...") -> str:
@@ -137,118 +198,6 @@ def truncate_utf8(text: str, max_bytes: int, suffix: str = "...") -> str:
     cut = max_bytes - len(suffix_bytes)
     truncated = encoded[:cut].decode("utf-8", errors="ignore").rstrip()
     return f"{truncated}{suffix}"
-
-
-# ============================================================
-# Trash & Keep System
-# ============================================================
-def load_keep(album_dir: Path) -> set[str]:
-    """Load the .keep whitelist for an album directory.
-
-    The .keep file contains one video ID per line (YouTube or Niconico).
-    Lines starting with '#' are treated as comments.
-    Full YouTube / Niconico URLs are also accepted and parsed automatically.
-    """
-    keep_file = album_dir / ".keep"
-    if not keep_file.exists():
-        return set()
-    ids: set[str] = set()
-    for line in keep_file.read_text(encoding="utf-8").splitlines():
-        line = line.split("#", 1)[0].strip()
-        if not line:
-            continue
-        if "youtube.com" in line or "youtu.be" in line:
-            match = re.search(r"(?:v=|/)([a-zA-Z0-9_-]{11})", line)
-            if match:
-                ids.add(match.group(1))
-        elif "nicovideo.jp" in line or "nico.ms" in line:
-            match = re.search(r"((?:sm|nm|so)\d+)", line)
-            if match:
-                ids.add(match.group(1))
-        elif NICO_ID_RE.fullmatch(line) or YT_ID_RE.fullmatch(line):
-            ids.add(line)
-    return ids
-
-
-def add_to_keep(album_dir: Path, video_id: str, title: str = "") -> None:
-    """Append a video ID to the album's .keep whitelist (idempotent)."""
-    existing = load_keep(album_dir)
-    if video_id in existing:
-        return
-    keep_file = album_dir / ".keep"
-    with keep_file.open("a", encoding="utf-8") as f:
-        comment = f"  # {title}" if title else ""
-        f.write(f"{video_id}{comment}\n")
-    console.print(f"  [green]+ Added {video_id} to .keep[/green]")
-
-
-def _load_trash_manifest(trash_dir: Path) -> set[str]:
-    """Load the set of video IDs that have been soft-deleted."""
-    manifest = trash_dir / ".manifest"
-    if not manifest.exists():
-        return set()
-    return {
-        line.strip()
-        for line in manifest.read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    }
-
-
-def _save_trash_manifest(trash_dir: Path, ids: set[str]) -> None:
-    """Persist the trash manifest to disk."""
-    manifest = trash_dir / ".manifest"
-    trash_dir.mkdir(parents=True, exist_ok=True)
-    manifest.write_text("\n".join(sorted(ids)) + "\n" if ids else "", encoding="utf-8")
-
-
-def move_to_trash(file_path: Path, trash_dir: Path) -> None:
-    """Soft-delete: move a file (and its .lrc) to .trash/ and record ID."""
-    trash_dir.mkdir(parents=True, exist_ok=True)
-    shutil.move(str(file_path), str(trash_dir / file_path.name))
-
-    lrc_path = file_path.with_suffix(".lrc")
-    if lrc_path.exists():
-        shutil.move(str(lrc_path), str(trash_dir / lrc_path.name))
-
-    vid = extract_id(file_path.name)
-    if vid:
-        manifest = _load_trash_manifest(trash_dir)
-        manifest.add(vid)
-        _save_trash_manifest(trash_dir, manifest)
-
-
-def detect_restored(work_dir: Path, trash_dir: Path, remote_ids: set[str]) -> None:
-    """Auto-detect files restored from .trash/ back to an album folder.
-
-    If a file in work_dir has an ID recorded in the trash manifest AND
-    that ID is not in the current remote playlist, the user must have
-    manually restored it -> auto-add to .keep so it won't be trashed again.
-    """
-    manifest = _load_trash_manifest(trash_dir)
-    if not manifest:
-        return
-
-    updated = set(manifest)
-
-    for vid in list(manifest):
-        if vid in remote_ids:
-            updated.discard(vid)
-            continue
-
-        matches = [f for f in work_dir.glob("*.m4a") if f"[{vid}]" in f.name]
-        if matches:
-            title = matches[0].stem.split(f" [{vid}]")[0]
-            console.print(
-                f"  [cyan]♻ Restored from trash: {matches[0].name} "
-                f"→ auto-adding to .keep[/cyan]"
-            )
-            add_to_keep(work_dir, vid, title)
-            updated.discard(vid)
-            for tf in trash_dir.iterdir():
-                if tf.is_file() and f"[{vid}]" in tf.name:
-                    tf.unlink(missing_ok=True)
-
-    _save_trash_manifest(trash_dir, updated)
 
 
 # ============================================================
@@ -270,14 +219,9 @@ def _unlink_with_lrc(path: Path) -> None:
 def scan_and_clean(
     work_dir: Path,
     remote_ids: set[str],
-    keep_ids: set[str] | None = None,
-    trash_dir: Path | None = None,
     protect_nico_fallback: bool = False,
 ) -> dict[str, Path]:
-    """Scan work_dir for .m4a files; trash orphans/duplicates, return valid map."""
-    if keep_ids is None:
-        keep_ids = set()
-
+    """Scan work_dir for .m4a files; delete orphans/duplicates, return valid map."""
     id_to_files: dict[str, list[Path]] = {}
     no_id_files: list[Path] = []
 
@@ -293,44 +237,38 @@ def scan_and_clean(
     result: dict[str, Path] = {}
     removed = 0
 
-    def _trash(f: Path) -> bool:
+    def _delete(f: Path) -> bool:
         nonlocal removed
         try:
-            if trash_dir:
-                move_to_trash(f, trash_dir)
-            else:
-                _unlink_with_lrc(f)
+            _unlink_with_lrc(f)
             removed += 1
             return True
         except OSError:
             return False
 
     for f in no_id_files:
-        console.log(f"[yellow]No ID, trashing:[/yellow] {f.name}")
-        _trash(f)
+        console.log(f"[yellow]No ID, deleting:[/yellow] {f.name}")
+        _delete(f)
 
     for vid, files in id_to_files.items():
         if vid not in remote_ids:
             if protect_nico_fallback and detect_source_from_id(vid) == "nicovideo":
                 console.log(f"[yellow]⚠ Protected Niconico (mylist fetch failed):[/yellow] {files[0].name}")
                 continue
-            if vid in keep_ids:
-                console.log(f"[green]⛔ Protected by .keep:[/green] {files[0].name}")
-                continue
             for f in files:
-                console.log(f"[yellow]Not in playlist, trashing:[/yellow] {f.name}")
-                _trash(f)
+                console.log(f"[yellow]Not in playlist, deleting:[/yellow] {f.name}")
+                _delete(f)
         elif len(files) == 1:
             result[vid] = files[0]
         else:
             files.sort()
             result[vid] = files[0]
             for f in files[1:]:
-                console.log(f"[yellow]Duplicate ID {vid}, trashing:[/yellow] {f.name}")
-                _trash(f)
+                console.log(f"[yellow]Duplicate ID {vid}, deleting:[/yellow] {f.name}")
+                _delete(f)
 
     if removed:
-        console.log(f"[yellow]Cleaned {removed} file(s) → .trash/[/yellow]")
+        console.log(f"[yellow]Removed {removed} file(s)[/yellow]")
 
     return result
 
@@ -573,7 +511,7 @@ def clean_and_convert_lyrics(content: str) -> str | None:
 
 def fetch_lrclib(song: RemoteSong) -> str | None:
     """Fetch synced lyrics from LRCLIB as a fallback."""
-    if not song.artist or not song.title:
+    if not is_valid_artist(song.artist) or not is_valid_title(song.title):
         return None
 
     clean_title = re.sub(
@@ -724,8 +662,8 @@ def _apply_info_dict(song: RemoteSong, d: dict) -> RemoteSong:
     artist = d.get("uploader") or d.get("channel") or ""
     if artist.endswith(" - Topic"):
         artist = artist[:-8]
-    if artist:
-        song.artist = artist
+    if is_valid_artist(artist):
+        song.artist = artist.strip()
 
     upload_date = d.get("upload_date", "")
     if len(upload_date) >= 4:
@@ -736,8 +674,8 @@ def _apply_info_dict(song: RemoteSong, d: dict) -> RemoteSong:
         song.description = desc
 
     title = d.get("title", "")
-    if title:
-        song.title = title
+    if is_valid_title(title):
+        song.title = title.strip()
 
     thumb = d.get("thumbnail", "")
     if thumb:
@@ -848,8 +786,14 @@ def do_metadata(path: Path, song: RemoteSong, album: str, album_year: str) -> bo
         if audio.tags is None:
             audio.add_tags()
 
-        audio.tags["\xa9nam"] = [song.title]
-        audio.tags["\xa9ART"] = [song.artist]
+        existing_nam = audio.tags.get("\xa9nam", [])
+        if is_valid_title(song.title) or not (existing_nam and is_valid_title(existing_nam[0])):
+            audio.tags["\xa9nam"] = [song.title]
+
+        existing_art = audio.tags.get("\xa9ART", [])
+        if is_valid_artist(song.artist) or not (existing_art and is_valid_artist(existing_art[0])):
+            audio.tags["\xa9ART"] = [song.artist]
+
         audio.tags["\xa9alb"] = [album]
         audio.tags["aART"] = ["olivertzeng"]
         audio.tags["trkn"] = [(song.track, 0)]
@@ -902,7 +846,12 @@ def enforce_names(
         if song.id not in local_map:
             continue
         old_path = local_map[song.id]
-        safe = re.sub(r'[\\/*?:"<>|]', "", song.title or "Unknown").strip() or "Unknown"
+        title_for_name = song.title
+        if not is_valid_title(title_for_name):
+            existing_title = _extract_title_from_filename(old_path, song.id)
+            if existing_title:
+                title_for_name = existing_title
+        safe = re.sub(r'[\\/*?:"<>|]', "", title_for_name or "Unknown").strip() or "Unknown"
 
         prefix = f"{song.track:03d} - "
         suffix = f" [{song.id}].m4a"
@@ -956,7 +905,8 @@ def _fetch_playlist_items(
                 if m:
                     vid = m.group(1)
             idx = d.get("playlist_index") or d.get("index") or (len(songs) + 1)
-            title = d.get("title") or "Unknown"
+            raw_title = d.get("title")
+            title = raw_title.strip() if is_valid_title(raw_title) else "Unknown"
             if vid:
                 song = RemoteSong(
                     id=str(vid),
@@ -969,13 +919,131 @@ def _fetch_playlist_items(
                     artist = d.get("uploader") or d.get("channel") or ""
                     if artist.endswith(" - Topic"):
                         artist = artist[:-8]
-                    song.artist = artist
+                    if is_valid_artist(artist):
+                        song.artist = artist.strip()
                 if d.get("thumbnail"):
                     song.thumbnail_url = str(d["thumbnail"])
                 songs.append(song)
         except Exception:
             continue
     return True, album_name, songs, ""
+
+
+def _load_yt_api_key() -> str:
+    env_key = os.environ.get("YOUTUBE_API_KEY") or os.environ.get("YT_API_KEY")
+    if env_key and env_key.strip():
+        return env_key.strip()
+    if YT_API_KEY_PATH.exists():
+        return YT_API_KEY_PATH.read_text(encoding="utf-8").strip()
+    return ""
+
+
+def _parse_iso_ts(iso_str: str) -> float:
+    if not iso_str:
+        return 0.0
+    try:
+        return datetime.fromisoformat(iso_str.replace("Z", "+00:00")).timestamp()
+    except Exception:
+        return 0.0
+
+
+def _fetch_yt_added_dates(playlist_url: str, api_key: str) -> dict[str, float]:
+    """Fetch exact playlist-added timestamps via YouTube Data API v3."""
+    if not api_key:
+        return {}
+    qs = parse_qs(urlparse(playlist_url).query)
+    playlist_id = qs.get("list", [""])[0]
+    if not playlist_id:
+        return {}
+
+    added_map: dict[str, float] = {}
+    page_token: str | None = None
+
+    while True:
+        params: dict[str, str | int] = {
+            "part": "snippet",
+            "playlistId": playlist_id,
+            "maxResults": 50,
+            "key": api_key,
+        }
+        if page_token:
+            params["pageToken"] = page_token
+
+        try:
+            r = requests.get(
+                "https://www.googleapis.com/youtube/v3/playlistItems",
+                params=params,
+                timeout=15,
+            )
+            if r.status_code != 200:
+                console.log(
+                    f"[yellow]⚠ YouTube API HTTP {r.status_code}: "
+                    f"{r.text[:200]}[/yellow]"
+                )
+                return {}
+            data = r.json()
+        except Exception as e:
+            console.log(f"[yellow]⚠ YouTube API error: {e}[/yellow]")
+            return {}
+
+        for item in data.get("items", []):
+            snippet = item.get("snippet", {})
+            vid = snippet.get("resourceId", {}).get("videoId")
+            ts = _parse_iso_ts(snippet.get("publishedAt", ""))
+            if vid and ts > 0:
+                added_map[vid] = ts
+
+        page_token = data.get("nextPageToken")
+        if not page_token:
+            break
+
+    return added_map
+
+
+def _fetch_nico_added_dates(mylist_url: str) -> dict[str, float]:
+    """Fetch exact mylist-added timestamps via Niconico nvapi v2."""
+    m = re.search(r"/mylist/(\d+)", mylist_url)
+    if not m:
+        return {}
+    mylist_id = m.group(1)
+
+    added_map: dict[str, float] = {}
+    page = 1
+    headers = {
+        "X-Frontend-Id": "6",
+        "X-Frontend-Version": "0",
+        "User-Agent": "yt-playlist-downloader/1.0",
+    }
+
+    while True:
+        try:
+            r = requests.get(
+                f"https://nvapi.nicovideo.jp/v2/mylists/{mylist_id}",
+                params={"pageSize": 100, "page": page},
+                headers=headers,
+                timeout=15,
+            )
+            if r.status_code != 200:
+                console.log(
+                    f"[yellow]⚠ Niconico nvapi HTTP {r.status_code}[/yellow]"
+                )
+                return {}
+            mylist = r.json().get("data", {}).get("mylist", {})
+        except Exception as e:
+            console.log(f"[yellow]⚠ Niconico nvapi error: {e}[/yellow]")
+            return {}
+
+        for item in mylist.get("items", []):
+            vid = item.get("watchId") or item.get("video", {}).get("id")
+            ts = _parse_iso_ts(item.get("addedAt", ""))
+            if vid and ts > 0:
+                added_map[str(vid)] = ts
+
+        if not mylist.get("hasNext"):
+            break
+        page += 1
+
+    return added_map
 
 
 # ============================================================
@@ -988,7 +1056,6 @@ def sync(
     check_thumbnail: bool = False,
 ) -> None:
     work_dir = Path.cwd()
-    trash_dir = work_dir.parent / ".trash"
 
     removed = cleanup(work_dir)
     if removed:
@@ -1006,26 +1073,101 @@ def sync(
         console.log(f"[red]Failed to fetch playlist:\n{out}[/red]")
         sys.exit(1)
 
+    for i, s in enumerate(yt_songs):
+        s.source_order = i
+
     remote_songs: list[RemoteSong] = list(yt_songs)
 
     # -- Fetch paired Niconico mylist (if configured) --
     nico_url = NICO_PLAYLISTS.get(url)
     nico_fetch_failed = False
+    nico_songs: list[RemoteSong] = []
     if nico_url:
-        console.log("[cyan]Fetching paired Niconico mylist...[/cyan]")
+        console.log("[cyan]Fetching Niconico mylist...[/cyan]")
         nico_ok, _, nico_songs, nico_out = _fetch_playlist_items(nico_url, "nicovideo")
         if nico_ok:
             console.log(
-                f"[green]Niconico supplement:[/green] +{len(nico_songs)} song(s)"
+                f"[green]Niconico mylist:[/green] {len(nico_songs)} song(s)"
             )
+            for i, s in enumerate(nico_songs):
+                s.source_order = i
             remote_songs.extend(nico_songs)
         else:
             nico_fetch_failed = True
             console.log(
                 "[yellow]⚠ Failed to fetch Niconico mylist (make sure it is set to public!). "
-                "Existing Niconico files will be protected from trashing.[/yellow]"
+                "Existing Niconico files will be protected from deletion.[/yellow]"
             )
             console.log(f"[dim]{_extract_error_summary(nico_out)}[/dim]")
+
+    # -- Merge Niconico into YouTube order by added date (preserve YT order) --
+    if nico_url and nico_songs and not nico_fetch_failed:
+        yt_api_key = _load_yt_api_key()
+        if not yt_api_key:
+            console.log(
+                "[yellow]⚠ No YouTube API key found "
+                "(set YOUTUBE_API_KEY or ~/.config/yt-dlp/youtube_api_key); "
+                "keeping default YT→Nico order.[/yellow]"
+            )
+        else:
+            yt_dates = _fetch_yt_added_dates(url, yt_api_key)
+            nico_dates = _fetch_nico_added_dates(nico_url)
+
+            for s in yt_songs:
+                s.added_at = yt_dates.get(s.id, 0.0)
+            for s in nico_songs:
+                s.added_at = nico_dates.get(s.id, 0.0)
+
+            yt_has_dates = any(s.added_at > 0 for s in yt_songs)
+            nico_has_dates = any(s.added_at > 0 for s in nico_songs)
+
+            if yt_has_dates and nico_has_dates:
+                if SORT_NEWEST_FIRST:
+                    nico_sorted = sorted(
+                        nico_songs,
+                        key=lambda s: (0 if s.added_at > 0 else 1, -s.added_at, s.source_order),
+                    )
+                else:
+                    nico_sorted = sorted(
+                        nico_songs,
+                        key=lambda s: (0 if s.added_at > 0 else 1, s.added_at, s.source_order),
+                    )
+
+                merged: list[RemoteSong] = []
+                nico_idx = 0
+                nico_len = len(nico_sorted)
+
+                for yt_song in yt_songs:
+                    while nico_idx < nico_len:
+                        nc = nico_sorted[nico_idx]
+                        if nc.added_at <= 0 or yt_song.added_at <= 0:
+                            break
+                        should_insert = (
+                            nc.added_at > yt_song.added_at
+                            if SORT_NEWEST_FIRST
+                            else nc.added_at < yt_song.added_at
+                        )
+                        if should_insert:
+                            merged.append(nc)
+                            nico_idx += 1
+                        else:
+                            break
+                    merged.append(yt_song)
+
+                merged.extend(nico_sorted[nico_idx:])
+                remote_songs = merged
+
+                mode_label = "newest → oldest" if SORT_NEWEST_FIRST else "oldest → newest"
+                console.log(
+                    f"[green]Merged Niconico into YouTube order by added date ({mode_label}):[/green] "
+                    f"YT {sum(1 for s in yt_songs if s.added_at > 0)}/{len(yt_songs)} (order preserved), "
+                    f"Nico {sum(1 for s in nico_songs if s.added_at > 0)}/{len(nico_songs)}"
+                )
+            else:
+                console.log(
+                    "[yellow]⚠ Could not fetch added dates from both sources; "
+                    "keeping default YT→Nico order.[/yellow]"
+                )
 
     # -- Deduplicate --
     seen_ids: set[str] = set()
@@ -1044,11 +1186,10 @@ def sync(
             console.log(f"[dim] - Track {d.track}: {d.title} [{d.id}][/dim]")
         remote_songs = unique_songs
 
-    # -- Squash track numbers (YT 1..N, Nico N+1..N+M) --
+    # -- Squash track numbers (1..N+M in merged order) --
     for i, song in enumerate(remote_songs):
         song.track = i + 1
 
-    vid_to_title: dict[str, str] = {s.id: s.title for s in remote_songs}
     console.log(f"[green]Playlist:[/green] {album_name} ({len(remote_songs)} songs)")
 
     # -- Load old index (cache + SB hashes) --
@@ -1069,11 +1210,14 @@ def sync(
         except Exception:
             pass
 
-    # -- Backfill metadata from cached index --
+    # -- Backfill metadata from cached index (.yt_index.json first) --
     for song in remote_songs:
         cached = old_meta.get(song.id, {})
+        cached_title = cached.get("title", "")
+        if not is_valid_title(song.title) and is_valid_title(cached_title):
+            song.title = cached_title
         cached_artist = cached.get("artist", "")
-        if cached_artist and cached_artist != "Unknown" and not song.artist:
+        if not is_valid_artist(song.artist) and is_valid_artist(cached_artist):
             song.artist = cached_artist
         cached_desc = cached.get("description", "")
         if cached_desc:
@@ -1082,23 +1226,18 @@ def sync(
         if cached_year:
             song.upload_year = cached_year
 
-    # -- Detect files restored from .trash/ --
-    remote_ids = {s.id for s in remote_songs}
-    detect_restored(work_dir, trash_dir, remote_ids)
-
-    # -- Load .keep whitelist --
-    keep_ids = load_keep(work_dir)
-    if keep_ids:
-        console.log(f"[dim].keep whitelist: {len(keep_ids)} IDs[/dim]")
-
     # -- Clean duplicates and orphans --
+    remote_ids = {s.id for s in remote_songs}
     local_map = scan_and_clean(
         work_dir,
         remote_ids,
-        keep_ids,
-        trash_dir,
         protect_nico_fallback=nico_fetch_failed,
     )
+
+    # -- Fallback: backfill from existing local .m4a tags/filenames if still missing --
+    for song in remote_songs:
+        if song.id in local_map:
+            backfill_from_local(song, local_map[song.id])
 
     # -- Identify missing --
     missing = [s for s in remote_songs if s.id not in local_map]
@@ -1129,22 +1268,20 @@ def sync(
         local_map = scan_and_clean(
             work_dir,
             remote_ids,
-            keep_ids,
-            trash_dir,
             protect_nico_fallback=nico_fetch_failed,
         )
 
-    # -- Phase 2: Fetch metadata for songs missing artist --
+    # -- Phase 2: Fetch metadata for songs missing artist or title --
     needs_meta = [
         s
         for s in remote_songs
-        if s.id in local_map and (not s.artist or s.artist == "Unknown")
+        if s.id in local_map and (not is_valid_artist(s.artist) or not is_valid_title(s.title))
     ]
 
     if needs_meta:
         console.log(
             f"[cyan]Fetching metadata for {len(needs_meta)} "
-            f"songs with missing artist...[/cyan]"
+            f"songs with missing metadata...[/cyan]"
         )
         with make_progress() as p:
             task = p.add_task("Metadata fetch", total=len(needs_meta))
@@ -1152,9 +1289,9 @@ def sync(
                 futures = {pool.submit(_fetch_metadata, s): s for s in needs_meta}
                 for fut in as_completed(futures):
                     song = fut.result()
-                    if song.artist and song.artist != "Unknown":
+                    if is_valid_artist(song.artist):
                         console.log(
-                            f"[green]Got artist:[/green] {song.title} → {song.artist}"
+                            f"[green]Got metadata:[/green] {song.title} → {song.artist}"
                         )
                     else:
                         console.log(f"[dim]No artist: {song.title}[/dim]")
@@ -1206,6 +1343,7 @@ def sync(
 
     # -- Phase 5: Rename --
     local_map = enforce_names(remote_songs, local_map, work_dir)
+    vid_to_title: dict[str, str] = {s.id: s.title for s in remote_songs}
 
     # -- Phase 6: SponsorBlock (YouTube only) --
     if check_sb:
@@ -1313,8 +1451,6 @@ def sync(
         local_map = scan_and_clean(
             work_dir,
             remote_ids,
-            keep_ids,
-            trash_dir,
             protect_nico_fallback=nico_fetch_failed,
         )
         local_map = enforce_names(remote_songs, local_map, work_dir)
@@ -1394,6 +1530,11 @@ def sync(
                     "id": s.id,
                     "source": s.source,
                     "track": s.track,
+                    "added_at": (
+                        datetime.fromtimestamp(s.added_at).isoformat()
+                        if s.added_at > 0
+                        else ""
+                    ),
                     "title": s.title,
                     "artist": s.artist,
                     "upload_year": s.upload_year,
