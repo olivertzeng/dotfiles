@@ -1,0 +1,14 @@
+{
+  "any": [
+    { "contains": { "title": "Jiman" } },
+    { "contains": { "title": "Suneo" } },
+    { "contains": { "title": "Your Reality (Credits) (NTSC Version) - Doki Doki Literature Club!" } },
+    { "contains": { "title": "suneo" } },
+    { "contains": { "title": "流れている曲" } },
+    { "contains": { "title": "自慢" } },
+    { "is": { "artist": "わたぴー" } },
+    { "is": { "title": "【合作】すねめっど" } },
+    { "is": { "title": "【合作】すねめっど" } }
+  ],
+  "sort": "-dateadded"
+}
