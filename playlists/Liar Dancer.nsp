@@ -1,12 +1,22 @@
 {
 	"any": [
-		{ "contains": { "title": "라이어" } },
-		{ "contains": { "title": "댄서" } },
 		{ "contains": { "title": "Liar" } },
-		{ "contains": { "title": "舞者" } },
 		{ "contains": { "title": "ダンサー" } },
-		{ "is": { "title": "デデデーヘイカー【音MAD】" } },
+		{ "contains": { "title": "舞者" } },
+		{ "contains": { "title": "댄서" } },
+		{ "contains": { "title": "라이어" } },
+		{ "is": { "title": "(거짓말)" } },
 		{ "is": { "title": "(ﾟ∀ﾟ)o彡゜らいあー！だんさー！" } },
+		{ "is": { "title": "Fujita Kotone" } },
+		{ "is": { "title": "[Let's Play 2] 타마모ー크로스ー" } },
+		{ "is": { "title": "らいあー☆ちゃんねる" } },
+		{ "is": { "title": "オメガーシスター" } },
+		{ "is": { "title": "オームロシスター(320kbps版)" } },
+		{ "is": { "title": "ダレダーカズサー【ブルアカ】" } },
+		{ "is": { "title": "デデデーヘイカー【音MAD】" } },
+		{ "is": { "title": "プリンを、二つも食べちゃいます！" } },
+		{ "is": { "title": "ワンダースケール" } },
+		{ "is": { "title": "沒" } },
 		{
 			"all": [
 				{ "contains": { "title": "ライ" } },
@@ -29,16 +39,7 @@
 					]
 				}
 			]
-		},
-		{ "is": { "title": "Fujita Kotone" } },
-		{ "is": { "title": "らいあー☆ちゃんねる" } },
-		{ "is": { "title": "プリンを、二つも食べちゃいます！" } },
-		{ "is": { "title": "(거짓말)" } },
-		{ "is": { "title": "オームロシスター(320kbps版)" } },
-		{ "is": { "title": "ワンダースケール" } },
-		{ "is": { "title": "オメガーシスター" } },
-		{ "is": { "title": "ダレダーカズサー【ブルアカ】" } },
-		{ "is": { "title": "沒" } }
+		}
 	],
 	"sort": "-dateadded"
 }

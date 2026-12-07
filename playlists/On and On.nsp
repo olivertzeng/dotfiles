@@ -1,0 +1,7 @@
+{
+  "any": [
+    { "contains": { "title": "On and On" } },
+    { "is": { "otodb": "On and On" } }
+  ],
+  "sort": "-dateadded"
+}

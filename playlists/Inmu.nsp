@@ -9,6 +9,7 @@
 		{ "contains": { "title": "天童" } },
 		{ "contains": { "title": "枕がデ" } },
 		{ "contains": { "title": "淫夢" } },
+		{ "is": { "otodb": "A Midsummer Night's Lewd Dream" } },
 		{ "is": { "title": "WINDOWS KING" } },
 		{ "is": { "title": "【音MAD】Z KING" } },
 		{
