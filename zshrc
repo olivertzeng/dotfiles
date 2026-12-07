@@ -75,7 +75,7 @@ alias du='duf'
 alias fzf="fzf --preview 'bat --color=always --style=numbers --line-range=:500 {}'"
 alias gclr="git clean -xfd"
 alias ivm='nvim'
-alias kf='konsole --fullscreen'
+alias kf='kwi --fullscreen'
 alias l='eza --icons always'
 alias la='eza --icons -a'
 alias lg='lazygit'

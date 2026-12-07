@@ -10,10 +10,12 @@
     { "contains": { "title": "淫夢" } },
     { "is": { "title": "WINDOWS KING" } },
     { "is": { "title": "【音MAD】Z KING" } },
-    "all": [
+    {
+      "all": [
         { "is": { "title": "ナイト ・ オブ ・ ナイツ" } },
         { "is": { "artist": "甘味" } }
-    ]
+      ]
+    }
   ],
   "sort": "-dateadded"
 }

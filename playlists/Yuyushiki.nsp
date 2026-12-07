@@ -1,12 +1,8 @@
 {
-  "all": [
-    {
-      "any": [
-        { "contains": { "title": "Yuyu" } },
-        { "contains": { "title": "ゆゆ" } },
-        { "is": { "title": "Wahaha-!" } }
-      ]
-    }
+  "any": [
+    { "contains": { "title": "Yuyu" } },
+    { "contains": { "title": "ゆゆ" } },
+    { "is": { "title": "Wahaha-!" } }
   ],
   "sort": "-dateadded"
 }
