@@ -6,8 +6,6 @@
 --concurrent-fragments 4
 --write-thumbnail
 --convert-thumbnails jpg
---downloader aria2c
---downloader-args "aria2c:-x 16 -s 16 -k 1M"
 --embed-chapters
 --embed-metadata
 --embed-thumbnail

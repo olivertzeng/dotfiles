@@ -40,6 +40,7 @@ from urllib.parse import parse_qs, urlparse
 import requests
 from mutagen.mp4 import MP4, MP4Cover, MP4FreeForm
 from rich.console import Console
+from rich.markup import escape
 from rich.progress import (
 	BarColumn,
 	MofNCompleteColumn,
@@ -882,9 +883,13 @@ def _fetch_metadata(song: RemoteSong) -> RemoteSong:
 # Tasks
 # ============================================================
 def _extract_error_summary(output: str) -> str:
-	lines = [ln.strip() for ln in output.splitlines() if ln.strip()]
-	for ln in reversed(lines):
+	clean = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", output)
+	lines = [ln.strip() for ln in clean.splitlines() if ln.strip()]
+	for i in range(len(lines) - 1, -1, -1):
+		ln = lines[i]
 		if "ERROR:" in ln or "Errno" in ln or "timed out" in ln:
+			if ln.endswith(":") and i + 1 < len(lines):
+				return f"{ln} {lines[i + 1]}"
 			return ln
 	return lines[-1] if lines else "unknown error"
 
@@ -901,14 +906,14 @@ def do_download(
 
 	# Plan A: Download using pure ID-based temporary filenames to avoid NAME_MAX (Errno 36).
 	# Keep [%(id)s] brackets so _read_info_json(), cleanup(), and scan_and_clean() match cleanly.
-	# For Bilibili, force literal [song.id] and --no-playlist so multi-page videos don't add "_p1".
+	# Use yt-dlp's native downloader for all sources (avoids aria2c HTTP 403 / exit code 22).
 	out_tmpl = f"[{song.id}].%(ext)s" if song.source == "bilibili" else "[%(id)s].%(ext)s"
 	cmd_base = [
 		"yt-dlp",
 		"--config-location",
 		str(CONFIG_PATH),
-		"--downloader-args",
-		"aria2c:-x 4 -s 4 -k 1M",
+		"--downloader",
+		"native",
 		"--parse-metadata",
 		f"{album}:%(meta_album)s",
 		"--parse-metadata",
@@ -921,7 +926,7 @@ def do_download(
 		"--write-info-json",
 	]
 	if song.source == "bilibili":
-		cmd_base.append("--no-playlist")
+		cmd_base.extend(["--no-playlist", "--http-chunk-size", "10M"])
 
 	errors: list[str] = []
 	for i, url in enumerate(urls):
@@ -1509,7 +1514,9 @@ def _fetch_nico_added_dates(mylist_url: str) -> dict[str, float]:
 	return added_map
 
 
-def _fetch_bili_added_dates(fav_url: str) -> dict[str, float]:
+def _fetch_bili_added_dates(
+	fav_url: str, meta_out: dict[str, dict] | None = None
+) -> dict[str, float]:
 	"""Fetch exact favlist-added timestamps (fav_time) via Bilibili fav API."""
 	fid = _extract_bili_fid(fav_url)
 	if not fid:
@@ -1551,9 +1558,22 @@ def _fetch_bili_added_dates(fav_url: str) -> dict[str, float]:
 
 		for item in data.get("medias") or []:
 			bvid = item.get("bvid") or item.get("bv_id")
+			if not bvid:
+				continue
+			bvid = str(bvid)
 			fav_time = item.get("fav_time") or 0
-			if bvid and fav_time > 0:
-				added_map[str(bvid)] = float(fav_time)
+			if fav_time > 0:
+				added_map[bvid] = float(fav_time)
+			if meta_out is not None:
+				cover = str(item.get("cover") or "").strip()
+				if cover.startswith("http://"):
+					cover = "https://" + cover[7:]
+				meta_out[bvid] = {
+					"title": str(item.get("title") or "").strip(),
+					"artist": str((item.get("upper") or {}).get("name") or "").strip(),
+					"description": str(item.get("intro") or "").strip(),
+					"thumbnail_url": cover,
+				}
 
 		if not data.get("has_more"):
 			break
@@ -1671,9 +1691,20 @@ def sync(
 					extra_tail.extend(nico_songs)
 
 			if has_extra_bili:
-				bili_dates = _fetch_bili_added_dates(bili_url)
+				bili_meta: dict[str, dict] = {}
+				bili_dates = _fetch_bili_added_dates(bili_url, meta_out=bili_meta)
 				for s in bili_songs:
 					s.added_at = bili_dates.get(s.id, 0.0)
+					bm = bili_meta.get(s.id)
+					if bm:
+						if not is_valid_title(s.title) and is_valid_title(bm["title"]):
+							s.title = bm["title"]
+						if not is_valid_artist(s.artist) and is_valid_artist(bm["artist"]):
+							s.artist = bm["artist"]
+						if not s.description and bm["description"]:
+							s.description = bm["description"]
+						if not s.thumbnail_url and bm["thumbnail_url"]:
+							s.thumbnail_url = bm["thumbnail_url"]
 				if yt_has_dates and any(s.added_at > 0 for s in bili_songs):
 					extra_to_merge.extend(bili_songs)
 				else:
@@ -1873,7 +1904,7 @@ def sync(
 							)
 						else:
 							console.log(
-								f"[red]Failed ({song.source}):[/red] {song.title}\n  [dim]{err}[/dim]"
+								f"[red]Failed ({song.source}):[/red] {escape(song.title)}\n  [dim]{escape(err)}[/dim]"
 							)
 						p.advance(task)
 
