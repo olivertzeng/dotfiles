@@ -801,61 +801,43 @@ def do_download(
 
 
 def do_metadata(path: Path, song: RemoteSong, album: str, album_year: str) -> bool:
-	try:
-		audio = MP4(path)
-		if audio.tags is None:
-			audio.add_tags()
+    try:
+        audio = MP4(path)
+        if audio.tags is None:
+            audio.add_tags()
 
-		existing_nam = audio.tags.get("\xa9nam", [])
-		if is_valid_title(song.title) or not (
-			existing_nam and is_valid_title(existing_nam[0])
-		):
-			audio.tags["\xa9nam"] = [song.title]
+        desired: dict[str, object] = {
+            "\xa9alb": [album],
+            "aART": ["olivertzeng"],
+            "trkn": [(song.track, 0)],
+            "\xa9day": [album_year],
+            "\xa9cmt": [get_video_url(song.id, song.source)],
+        }
 
-		existing_art = audio.tags.get("\xa9ART", [])
-		if is_valid_artist(song.artist) or not (
-			existing_art and is_valid_artist(existing_art[0])
-		):
-			audio.tags["\xa9ART"] = [song.artist]
+        existing_nam = audio.tags.get("\xa9nam", [])
+        if is_valid_title(song.title) or not (
+            existing_nam and is_valid_title(existing_nam[0])
+        ):
+            desired["\xa9nam"] = [song.title]
 
-		audio.tags["\xa9alb"] = [album]
-		audio.tags["aART"] = ["olivertzeng"]
-		audio.tags["trkn"] = [(song.track, 0)]
-		audio.tags["\xa9day"] = [album_year]
-		audio.tags["\xa9cmt"] = [get_video_url(song.id, song.source)]
+        existing_art = audio.tags.get("\xa9ART", [])
+        if is_valid_artist(song.artist) or not (
+            existing_art and is_valid_artist(existing_art[0])
+        ):
+            desired["\xa9ART"] = [song.artist]
 
-		audio.save()
-		path.touch()  # Force mtime update so Navidrome re-reads tags on next scan
-		return True
-	except Exception:
-		return False
+        changed = False
+        for key, val in desired.items():
+            if audio.tags.get(key) != val:
+                audio.tags[key] = val
+                changed = True
 
-
-def do_sb(vid: str) -> tuple[str, str, int, str]:
-	cats = (
-		'["sponsor","selfpromo","interaction","intro","outro",'
-		'"preview","music_offtopic","filler"]'
-	)
-	url = f"https://sponsor.ajay.app/api/skipSegments?videoID={vid}&categories={cats}"
-	with sb_sem:
-		time.sleep(SB_API_DELAY)
-		try:
-			r = requests.get(url, timeout=10)
-			if r.status_code == 404:
-				return vid, "no_segments", 0, ""
-			r.raise_for_status()
-			data = r.json()
-			if not data:
-				return vid, "no_segments", 0, ""
-			norm = sorted(data, key=lambda x: x.get("segment", [0])[0])
-			items = [{"segment": x["segment"], "category": x["category"]} for x in norm]
-			h = hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest()
-			return vid, h, len(items), ""
-		except requests.exceptions.HTTPError as e:
-			return vid, "error", 0, f"HTTP {e.response.status_code}"
-		except Exception as e:
-			return vid, "error", 0, str(e)
-
+        if changed:
+            audio.save()
+            path.touch()  # Force mtime update so Navidrome re-reads tags on next scan
+        return True
+    except Exception:
+        return False
 
 # ============================================================
 # Rename
