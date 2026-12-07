@@ -1,35 +1,16 @@
 {
   "any": [
-    {
-      "contains": {
-        "title": "!!!"
-      }
-    },
-    {
-      "contains": {
-        "title": "！！！"
-      }
-    },
-    {
-      "contains": {
-        "title": "ーっ"
-      }
-    },
-    {
-      "contains": {
-        "title": "Baqeela"
-      }
-    },
-    {
-      "is": {
-        "title": "병을 구우면..."
-      }
-    },
-    {
-      "is": {
-        "title": "Wahaha-!"
-      }
-    }
+      {
+          "all": [
+            { "contains": { "title": "！！！" } },
+            { "notContains": { "title": "どりゃー！！！ " } }
+          ]
+      },
+    { "contains": { "title": "!!!" } },
+    { "contains": { "title": "ーっ" } },
+    { "contains": { "title": "Baqeela" } },
+    { "is": { "title": "병을 구우면..." } },
+    { "is": { "title": "Wahaha-!" } }
   ],
   "sort": "-dateadded"
 }
