@@ -1,10 +1,6 @@
 {
-  "any": [
-    {
-      "contains": {
-        "title": "宣言"
-      }
-    }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "宣言" } }
+	],
+	"sort": "-dateadded"
 }

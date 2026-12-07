@@ -1,14 +1,14 @@
 {
-  "any": [
-    { "contains": { "title": "oris" } },
-    { "contains": { "title": "りス" } },
-    {
-      "all": [
-        { "notContains": { "title": "アリス" } },
-        { "notContains": { "title": "クリス" } },
-        { "contains": { "title": "リス" } }
-      ]
-    }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "oris" } },
+		{ "contains": { "title": "りス" } },
+		{
+			"all": [
+				{ "notContains": { "title": "アリス" } },
+				{ "notContains": { "title": "クリス" } },
+				{ "contains": { "title": "リス" } }
+			]
+		}
+	],
+	"sort": "-dateadded"
 }

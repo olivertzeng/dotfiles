@@ -1,7 +1,7 @@
 {
-  "any": [
-    { "contains": { "title": "ヴァンパイア" } },
-    { "contains": { "title": "Vampire" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "ヴァンパイア" } },
+		{ "contains": { "title": "Vampire" } }
+	],
+	"sort": "-dateadded"
 }

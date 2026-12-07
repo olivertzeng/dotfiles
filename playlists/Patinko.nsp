@@ -1,10 +1,10 @@
 {
-  "any": [
-    { "contains": { "title": "マジっ" } },
-    { "contains": { "title": "あぱつ" } },
-    { "contains": { "title": "真島" } },
-    { "contains": { "title": "茂樹" } },
-    { "is": { "title": "title" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "マジっ" } },
+		{ "contains": { "title": "あぱつ" } },
+		{ "contains": { "title": "真島" } },
+		{ "contains": { "title": "茂樹" } },
+		{ "is": { "title": "title" } }
+	],
+	"sort": "-dateadded"
 }

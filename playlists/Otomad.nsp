@@ -1,255 +1,255 @@
 {
-  "all": [
-    { "notInPlaylist": { "path": "English Cover.nsp" } },
-    { "notInPlaylist": { "path": "Piano.nsp" } },
-    { "notInPlaylist": { "path": "Rips.nsp" } },
-    { "isNot": { "artist": "Will Stetson" } },
-    { "isNot": { "artist": "J-Bao賤葆" } },
-    {
-      "any": [
-        { "contains": { "title": "Blend" } },
-        { "contains": { "title": "Let's play" } },
-        { "contains": { "title": "Oshama" } },
-        { "contains": { "title": "Scramble" } },
-        { "contains": { "title": "Windows" } },
-        { "contains": { "title": "error" } },
-        { "contains": { "title": "mathmizer" } },
-        { "contains": { "title": "miru" } },
-        { "contains": { "title": "ytp" } },
-        { "contains": { "title": "⚡" } },
-        { "contains": { "title": "ああ　" } },
-        { "contains": { "title": "めっど" } },
-        { "contains": { "title": "テ リ" } },
-        { "contains": { "title": "ㄐ" } },
-        { "contains": { "title": "尊" } },
-        { "contains": { "title": "放火" } },
-        { "contains": { "title": "最終鬼畜" } },
-        { "contains": { "title": "有感筆電" } },
-        { "contains": { "title": "李柏毅" } },
-        { "contains": { "title": "逸見" } },
-        { "contains": { "title": "錫蘭" } },
-        { "contains": { "title": "音MAD" } },
-        { "contains": { "title": "오버" } },
-        { "contains": { "title": "합작" } },
-        { "inPlaylist": { "path": "APT.nsp" } },
-        { "inPlaylist": { "path": "Bocchi the Rock.nsp" } },
-        { "inPlaylist": { "path": "Cat Girl Without Salad.nsp" } },
-        { "inPlaylist": { "path": "Darling Dance.nsp" } },
-        { "inPlaylist": { "path": "Ego Rock.nsp" } },
-        { "inPlaylist": { "path": "Goodbye Sengen.nsp" } },
-        { "inPlaylist": { "path": "Jojo.nsp" } },
-        { "inPlaylist": { "path": "Kunna Dash.nsp" } },
-        { "inPlaylist": { "path": "Kyu Kuramad.nsp" } },
-        { "inPlaylist": { "path": "Looping the Rooms.nsp" } },
-        { "inPlaylist": { "path": "Manosaba.nsp" } },
-        { "inPlaylist": { "path": "Mayim.nsp" } },
-        { "inPlaylist": { "path": "Mental Chainsaw.nsp" } },
-        { "inPlaylist": { "path": "Naoya.nsp" } },
-        { "inPlaylist": { "path": "Oshama Scramble.nsp" } },
-        { "inPlaylist": { "path": "Slow Start~.nsp" } },
-        { "inPlaylist": { "path": "Speaki.nsp" } },
-        { "inPlaylist": { "path": "Tadaima.nsp" } },
-        { "inPlaylist": { "path": "Team Fortress 2.nsp" } },
-        { "inPlaylist": { "path": "Telecaster B-Boy.nsp" } },
-        { "inPlaylist": { "path": "Touhou.nsp" } },
-        { "inPlaylist": { "path": "Yuyushiki.nsp" } },
-        { "inPlaylist": { "path": "Z-Kai.nsp" } },
-        { "is": { "artist": "9MAO a.k.a. 玖毛" } },
-        { "is": { "artist": "Daon" } },
-        { "is": { "artist": "KETURU" } },
-        { "is": { "artist": "OneThreeFive135" } },
-        { "is": { "artist": "Rlcemaster3 ライスマスター3" } },
-        { "is": { "artist": "Rysul" } },
-        { "is": { "artist": "Tarako_Official" } },
-        { "is": { "artist": "zaqws" } },
-        { "is": { "artist": "すいはん" } },
-        { "is": { "artist": "ロン毛和牛" } },
-        { "is": { "artist": "我是泰哥" } },
-        { "is": { "artist": "時限爆弾" } },
-        { "is": { "artist": "梅川伊芙" } },
-        { "is": { "artist": "空白" } },
-        { "is": { "artist": "結核計画" } },
-        { "is": { "artist": "꿀바람" } },
-        { "is": { "artist": "옐로이" } },
-        { "is": { "artist": "해세지" } },
-        { "is": { "title": "Oh Mah God-ish" } },
-        { "is": { "title": "【臺灣高速鐵路】 Far north gaotie" } },
-        { "is": { "title": "テトリスに潰される重音テト" } },
-        { "is": { "title": "ドジのボールゥ64 普通にドッジボールが好きな学校の先生戦" } },
-        { "is": { "title": "ドジボ - 先生" } },
-        { "is": { "title": "マサラダ - ライアーダンサー (Liar Dancer) (HQ Audio)" } },
-        { "is": { "title": "ワンダースケール" } },
-        { "is": { "title": "라이어 히어로" } },
-        {
-          "all": [
-            { "contains": { "title": "合作" } },
-            { "isNot": { "title": "【DTM鯖合作】きゅうくらりん" } }
-          ]
-        },
-        {
-          "all": [
-            { "inPlaylist": { "path": "Touhou.nsp" } },
-            { "isNot": { "artist": "RichaadEB" } },
-            { "isNot": { "artist": "COOL&CREATE" } },
-            { "isNot": { "artist": "beatMARIO" } },
-            { "isNot": { "title": "【ゆっくり霊夢が本気で歌う】きゅうくらりん / いよわ【UTAU_ust使用】" } }
-          ]
-        },
-        {
-          "all": [
-            { "notContains": { "title": "テレキャスタービーボーイ" } },
-            {
-              "any": [
-                { "contains": { "title": "テレキャスター" } },
-                { "contains": { "title": "ボーイ" } }
-              ]
-            }
-          ]
-        },
-        {
-          "all": [
-            { "notContains": { "title": "神っぽいな" } },
-            { "contains": { "title": "ぽいな" } }
-          ]
-        },
-        {
-          "all": [
-            { "notContains": { "title": "God-ish" } },
-            {
-              "any": [
-                { "contains": { "title": "- ish" } },
-                { "contains": { "title": "-ish" } }
-              ]
-            }
-          ]
-        },
-        {
-          "all": [
-            { "notContains": { "title": "YO - KAI Disco" } },
-            { "notContains": { "title": "YO-KAI Disco" } },
-            { "contains": { "title": "Disco" } }
-          ]
-        },
-        {
-          "all": [
-            { "isNot": { "artist": "divydend" } },
-            { "contains": { "title": "beast" } }
-          ]
-        },
-        {
-          "any": [
-            {
-              "all": [
-                { "notContains": { "title": "テトリス" } },
-                { "notContains": { "title": "クリス" } },
-                { "contains": { "title": "リス" } }
-              ]
-            },
-            {
-              "all": [
-                { "notContains": { "title": "Tetoris" } },
-                { "contains": { "title": "oris" } }
-              ]
-            }
-          ]
-        },
-        {
-          "any": [
-            {
-              "all": [
-                { "notContains": { "title": "Liar Dancer" } },
-                { "isNot": { "title": "Om and On (OST Version) - Rift of the NecroDancer" } },
-                {
-                  "any": [
-                    { "contains": { "title": "Liar" } },
-                    { "contains": { "title": "Dancer" } }
-                  ]
-                }
-              ]
-            },
-            {
-              "all": [
-                { "notContains": { "title": "ライアーダンサー" } },
-                {
-                  "any": [
-                    { "contains": { "title": "ダンサー" } },
-                    { "contains": { "title": "ライアー" } }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "any": [
-            {
-              "all": [
-                { "notContains": { "title": "オーバーライド" } },
-                {
-                  "any": [
-                    { "contains": { "title": "オーバ" } },
-                    { "contains": { "title": "ライド" } }
-                  ]
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "any": [
-            {
-              "all": [
-                { "notContains": { "title": "ラグトレイン" } },
-                { "contains": { "title": "ラグトレ" } }
-              ]
-            }
-          ]
-        },
-        {
-          "all": [
-            { "inPlaylist": { "path": "Rips.nsp" } },
-            {
-              "any": [
-                { "is": { "title": "A Prosecutor, Reborn - The Great Ace Attorney 2: Resolve" } },
-                { "is": { "title": "Fire Emblem - Super Smash Bros. Brawl" } },
-                { "is": { "title": "Constant Moderato - Blue Archive" } },
-                { "is": { "title": "Unwelcome School (BR Version) - Blue Archive" } },
-                { "is": { "title": "Flowering Night (US Version) - Touhou 9: Phantasmagoria of Flower View" } },
-                { "is": { "title": "Kyu-kurarin - maimai でらっくす FESTiVAL" } },
-                { "is": { "title": "Liar Dancer - Polaris Chord" } },
-                { "is": { "title": "Oshama Scramble! - maimai PiNK PLUS" } },
-                { "is": { "title": "Partners (Arrangement) - The Great Ace Attorney Chronicles" } },
-                { "is": { "title": "QZKago Requiem - maimai でらっくす UNiVERSE PLUS" } },
-                { "is": { "title": "Supermario RPG song by Kirby music" } },
-                { "is": { "title": "The Flame Seal 135 Seconds - maimai でらっくす PLUS" } },
-                { "is": { "title": "Wii Moonview Highway (3.0.0 Update) - Mario Kart 8 Deluxe" } }
-              ]
-            }
-          ]
-        },
-        {
-          "all": [
-            { "contains": { "title": "國動" } },
-            { "notContains": { "title": "還我國動(注意音量)(Volume Warning)" } }
-          ]
-        },
-        {
-          "all": [
-            { "inPlaylist": { "path": "Blue Archive.nsp" } },
-            { "isNot": { "artist": "BlueNyan(Blues_J)" } },
-            { "isNot": { "artist": "Everything Fantasy" } },
-            { "isNot": { "artist": "Kokomilk" } },
-            { "isNot": { "artist": "MO2" } }
-          ]
-        },
-        {
-          "all": [
-            { "notContains": { "title": "Green Hill Zone" } },
-            { "contains": { "title": "ZONE" } }
-          ]
-        }
-      ]
-    }
-  ],
-  "sort": "-dateadded"
+	"all": [
+		{ "notInPlaylist": { "path": "English Cover.nsp" } },
+		{ "notInPlaylist": { "path": "Piano.nsp" } },
+		{ "notInPlaylist": { "path": "Rips.nsp" } },
+		{ "isNot": { "artist": "Will Stetson" } },
+		{ "isNot": { "artist": "J-Bao賤葆" } },
+		{
+			"any": [
+				{ "contains": { "title": "Blend" } },
+				{ "contains": { "title": "Let's play" } },
+				{ "contains": { "title": "Oshama" } },
+				{ "contains": { "title": "Scramble" } },
+				{ "contains": { "title": "Windows" } },
+				{ "contains": { "title": "error" } },
+				{ "contains": { "title": "mathmizer" } },
+				{ "contains": { "title": "miru" } },
+				{ "contains": { "title": "ytp" } },
+				{ "contains": { "title": "⚡" } },
+				{ "contains": { "title": "ああ　" } },
+				{ "contains": { "title": "めっど" } },
+				{ "contains": { "title": "テ リ" } },
+				{ "contains": { "title": "ㄐ" } },
+				{ "contains": { "title": "尊" } },
+				{ "contains": { "title": "放火" } },
+				{ "contains": { "title": "最終鬼畜" } },
+				{ "contains": { "title": "有感筆電" } },
+				{ "contains": { "title": "李柏毅" } },
+				{ "contains": { "title": "逸見" } },
+				{ "contains": { "title": "錫蘭" } },
+				{ "contains": { "title": "音MAD" } },
+				{ "contains": { "title": "오버" } },
+				{ "contains": { "title": "합작" } },
+				{ "inPlaylist": { "path": "APT.nsp" } },
+				{ "inPlaylist": { "path": "Bocchi the Rock.nsp" } },
+				{ "inPlaylist": { "path": "Cat Girl Without Salad.nsp" } },
+				{ "inPlaylist": { "path": "Darling Dance.nsp" } },
+				{ "inPlaylist": { "path": "Ego Rock.nsp" } },
+				{ "inPlaylist": { "path": "Goodbye Sengen.nsp" } },
+				{ "inPlaylist": { "path": "Jojo.nsp" } },
+				{ "inPlaylist": { "path": "Kunna Dash.nsp" } },
+				{ "inPlaylist": { "path": "Kyu Kuramad.nsp" } },
+				{ "inPlaylist": { "path": "Looping the Rooms.nsp" } },
+				{ "inPlaylist": { "path": "Manosaba.nsp" } },
+				{ "inPlaylist": { "path": "Mayim.nsp" } },
+				{ "inPlaylist": { "path": "Mental Chainsaw.nsp" } },
+				{ "inPlaylist": { "path": "Naoya.nsp" } },
+				{ "inPlaylist": { "path": "Oshama Scramble.nsp" } },
+				{ "inPlaylist": { "path": "Slow Start~.nsp" } },
+				{ "inPlaylist": { "path": "Speaki.nsp" } },
+				{ "inPlaylist": { "path": "Tadaima.nsp" } },
+				{ "inPlaylist": { "path": "Team Fortress 2.nsp" } },
+				{ "inPlaylist": { "path": "Telecaster B-Boy.nsp" } },
+				{ "inPlaylist": { "path": "Touhou.nsp" } },
+				{ "inPlaylist": { "path": "Yuyushiki.nsp" } },
+				{ "inPlaylist": { "path": "Z-Kai.nsp" } },
+				{ "is": { "artist": "9MAO a.k.a. 玖毛" } },
+				{ "is": { "artist": "Daon" } },
+				{ "is": { "artist": "KETURU" } },
+				{ "is": { "artist": "OneThreeFive135" } },
+				{ "is": { "artist": "Rlcemaster3 ライスマスター3" } },
+				{ "is": { "artist": "Rysul" } },
+				{ "is": { "artist": "Tarako_Official" } },
+				{ "is": { "artist": "zaqws" } },
+				{ "is": { "artist": "すいはん" } },
+				{ "is": { "artist": "ロン毛和牛" } },
+				{ "is": { "artist": "我是泰哥" } },
+				{ "is": { "artist": "時限爆弾" } },
+				{ "is": { "artist": "梅川伊芙" } },
+				{ "is": { "artist": "空白" } },
+				{ "is": { "artist": "結核計画" } },
+				{ "is": { "artist": "꿀바람" } },
+				{ "is": { "artist": "옐로이" } },
+				{ "is": { "artist": "해세지" } },
+				{ "is": { "title": "Oh Mah God-ish" } },
+				{ "is": { "title": "【臺灣高速鐵路】 Far north gaotie" } },
+				{ "is": { "title": "テトリスに潰される重音テト" } },
+				{ "is": { "title": "ドジのボールゥ64 普通にドッジボールが好きな学校の先生戦" } },
+				{ "is": { "title": "ドジボ - 先生" } },
+				{ "is": { "title": "マサラダ - ライアーダンサー (Liar Dancer) (HQ Audio)" } },
+				{ "is": { "title": "ワンダースケール" } },
+				{ "is": { "title": "라이어 히어로" } },
+				{
+					"all": [
+						{ "contains": { "title": "合作" } },
+						{ "isNot": { "title": "【DTM鯖合作】きゅうくらりん" } }
+					]
+				},
+				{
+					"all": [
+						{ "inPlaylist": { "path": "Touhou.nsp" } },
+						{ "isNot": { "artist": "RichaadEB" } },
+						{ "isNot": { "artist": "COOL&CREATE" } },
+						{ "isNot": { "artist": "beatMARIO" } },
+						{ "isNot": { "title": "【ゆっくり霊夢が本気で歌う】きゅうくらりん / いよわ【UTAU_ust使用】" } }
+					]
+				},
+				{
+					"all": [
+						{ "notContains": { "title": "テレキャスタービーボーイ" } },
+						{
+							"any": [
+								{ "contains": { "title": "テレキャスター" } },
+								{ "contains": { "title": "ボーイ" } }
+							]
+						}
+					]
+				},
+				{
+					"all": [
+						{ "notContains": { "title": "神っぽいな" } },
+						{ "contains": { "title": "ぽいな" } }
+					]
+				},
+				{
+					"all": [
+						{ "notContains": { "title": "God-ish" } },
+						{
+							"any": [
+								{ "contains": { "title": "- ish" } },
+								{ "contains": { "title": "-ish" } }
+							]
+						}
+					]
+				},
+				{
+					"all": [
+						{ "notContains": { "title": "YO - KAI Disco" } },
+						{ "notContains": { "title": "YO-KAI Disco" } },
+						{ "contains": { "title": "Disco" } }
+					]
+				},
+				{
+					"all": [
+						{ "isNot": { "artist": "divydend" } },
+						{ "contains": { "title": "beast" } }
+					]
+				},
+				{
+					"any": [
+						{
+							"all": [
+								{ "notContains": { "title": "テトリス" } },
+								{ "notContains": { "title": "クリス" } },
+								{ "contains": { "title": "リス" } }
+							]
+						},
+						{
+							"all": [
+								{ "notContains": { "title": "Tetoris" } },
+								{ "contains": { "title": "oris" } }
+							]
+						}
+					]
+				},
+				{
+					"any": [
+						{
+							"all": [
+								{ "notContains": { "title": "Liar Dancer" } },
+								{ "isNot": { "title": "Om and On (OST Version) - Rift of the NecroDancer" } },
+								{
+									"any": [
+										{ "contains": { "title": "Liar" } },
+										{ "contains": { "title": "Dancer" } }
+									]
+								}
+							]
+						},
+						{
+							"all": [
+								{ "notContains": { "title": "ライアーダンサー" } },
+								{
+									"any": [
+										{ "contains": { "title": "ダンサー" } },
+										{ "contains": { "title": "ライアー" } }
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"any": [
+						{
+							"all": [
+								{ "notContains": { "title": "オーバーライド" } },
+								{
+									"any": [
+										{ "contains": { "title": "オーバ" } },
+										{ "contains": { "title": "ライド" } }
+									]
+								}
+							]
+						}
+					]
+				},
+				{
+					"any": [
+						{
+							"all": [
+								{ "notContains": { "title": "ラグトレイン" } },
+								{ "contains": { "title": "ラグトレ" } }
+							]
+						}
+					]
+				},
+				{
+					"all": [
+						{ "inPlaylist": { "path": "Rips.nsp" } },
+						{
+							"any": [
+								{ "is": { "title": "A Prosecutor, Reborn - The Great Ace Attorney 2: Resolve" } },
+								{ "is": { "title": "Fire Emblem - Super Smash Bros. Brawl" } },
+								{ "is": { "title": "Constant Moderato - Blue Archive" } },
+								{ "is": { "title": "Unwelcome School (BR Version) - Blue Archive" } },
+								{ "is": { "title": "Flowering Night (US Version) - Touhou 9: Phantasmagoria of Flower View" } },
+								{ "is": { "title": "Kyu-kurarin - maimai でらっくす FESTiVAL" } },
+								{ "is": { "title": "Liar Dancer - Polaris Chord" } },
+								{ "is": { "title": "Oshama Scramble! - maimai PiNK PLUS" } },
+								{ "is": { "title": "Partners (Arrangement) - The Great Ace Attorney Chronicles" } },
+								{ "is": { "title": "QZKago Requiem - maimai でらっくす UNiVERSE PLUS" } },
+								{ "is": { "title": "Supermario RPG song by Kirby music" } },
+								{ "is": { "title": "The Flame Seal 135 Seconds - maimai でらっくす PLUS" } },
+								{ "is": { "title": "Wii Moonview Highway (3.0.0 Update) - Mario Kart 8 Deluxe" } }
+							]
+						}
+					]
+				},
+				{
+					"all": [
+						{ "contains": { "title": "國動" } },
+						{ "notContains": { "title": "還我國動(注意音量)(Volume Warning)" } }
+					]
+				},
+				{
+					"all": [
+						{ "inPlaylist": { "path": "Blue Archive.nsp" } },
+						{ "isNot": { "artist": "BlueNyan(Blues_J)" } },
+						{ "isNot": { "artist": "Everything Fantasy" } },
+						{ "isNot": { "artist": "Kokomilk" } },
+						{ "isNot": { "artist": "MO2" } }
+					]
+				},
+				{
+					"all": [
+						{ "notContains": { "title": "Green Hill Zone" } },
+						{ "contains": { "title": "ZONE" } }
+					]
+				}
+			]
+		}
+	],
+	"sort": "-dateadded"
 }

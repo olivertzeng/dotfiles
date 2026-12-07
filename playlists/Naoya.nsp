@@ -1,14 +1,14 @@
 {
-  "any": [
-    { "contains": { "title": "とかないんか" } },
-    { "contains": { "title": "どぶ" } },
-    { "contains": { "title": "ドブ" } },
-    { "contains": { "title": "直哉" } },
-    { "contains": { "title": "禪院" } },
-    { "is": { "artist": "BiBi" } },
-    { "is": { "artist": "Dorcus" } },
-    { "is": { "artist": "嫉妬太郎" } },
-    { "is": { "artist": "해세지" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "とかないんか" } },
+		{ "contains": { "title": "どぶ" } },
+		{ "contains": { "title": "ドブ" } },
+		{ "contains": { "title": "直哉" } },
+		{ "contains": { "title": "禪院" } },
+		{ "is": { "artist": "BiBi" } },
+		{ "is": { "artist": "Dorcus" } },
+		{ "is": { "artist": "嫉妬太郎" } },
+		{ "is": { "artist": "해세지" } }
+	],
+	"sort": "-dateadded"
 }

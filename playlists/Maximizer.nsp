@@ -1,25 +1,9 @@
 {
-  "any": [
-    {
-      "contains": {
-        "title": "Maximizer"
-        }
-    },
-    {
-      "contains": {
-        "title": "mathmizer"
-        }
-    },
-    {
-      "contains": {
-        "title": "マーシャル・マキシマイザー"
-        }
-    },
-    {
-      "is": {
-        "title": "【音MAD】シンリャク・イカムスメイザー"
-        }
-    }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "Maximizer" } },
+		{ "contains": { "title": "mathmizer" } },
+		{ "contains": { "title": "マーシャル・マキシマイザー" } },
+		{ "is": { "title": "【音MAD】シンリャク・イカムスメイザー" } }
+	],
+	"sort": "-dateadded"
 }

@@ -1,17 +1,17 @@
 {
-  "any": [
-      {
-          "all": [
-            { "is": { "title": "Function" } },
-            { "is": { "artist": "MixBadGun" } }
-          ]
-      },
-      {
-          "all": [
-            { "notContains": { "title": "たまいだ" } },
-            { "contains": { "title": "たま" } }
-          ]
-      }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{
+			"all": [
+				{ "is": { "title": "Function" } },
+				{ "is": { "artist": "MixBadGun" } }
+			]
+		},
+		{
+			"all": [
+				{ "notContains": { "title": "たまいだ" } },
+				{ "contains": { "title": "たま" } }
+			]
+		}
+	],
+	"sort": "-dateadded"
 }

@@ -1,11 +1,11 @@
 {
-  "any": [
-    { "contains": { "title": "curry" } },
-    { "contains": { "title": "カレー" } },
-    { "contains": { "title": "クンナー" } },
-    { "contains": { "title": "ナマステ" } },
-    { "is": { "title": "QUNNA" } },
-    { "is": { "title": "Rumaste" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "curry" } },
+		{ "contains": { "title": "カレー" } },
+		{ "contains": { "title": "クンナー" } },
+		{ "contains": { "title": "ナマステ" } },
+		{ "is": { "title": "QUNNA" } },
+		{ "is": { "title": "Rumaste" } }
+	],
+	"sort": "-dateadded"
 }

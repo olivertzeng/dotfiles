@@ -1,9 +1,9 @@
 {
-  "any": [
-    { "contains": { "title": "Speaki" } },
-    { "contains": { "title": "스피키" } },
-    { "contains": { "title": "ｽﾋﾟｷ" } },
-    { "contains": { "title": "스핔이" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "Speaki" } },
+		{ "contains": { "title": "스피키" } },
+		{ "contains": { "title": "ｽﾋﾟｷ" } },
+		{ "contains": { "title": "스핔이" } }
+	],
+	"sort": "-dateadded"
 }

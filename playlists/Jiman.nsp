@@ -1,11 +1,11 @@
 {
-  "any": [
-    { "contains": { "title": "自慢" } },
-    { "contains": { "title": "流れている曲" } },
-    { "contains": { "title": "Jiman" } },
-    { "is": { "artist": "わたぴー" } },
-    { "is": { "title": "【合作】すねめっど" } },
-    { "is": { "title": "【合作】すねめっど" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "自慢" } },
+		{ "contains": { "title": "流れている曲" } },
+		{ "contains": { "title": "Jiman" } },
+		{ "is": { "artist": "わたぴー" } },
+		{ "is": { "title": "【合作】すねめっど" } },
+		{ "is": { "title": "【合作】すねめっど" } }
+	],
+	"sort": "-dateadded"
 }

@@ -1,14 +1,14 @@
 {
-  "any": [
-    { "contains": { "artist": "Kasane" } },
-    { "contains": { "artist": "Teto" } },
-    { "contains": { "artist": "重音" } },
-    { "contains": { "title": "Kasane" } },
-    { "contains": { "title": "重 テ" } },
-    { "inPlaylist": { "path": "Hitomania.nsp" } },
-    { "inPlaylist": { "path": "Liar Dancer.nsp" } },
-    { "inPlaylist": { "path": "Override.nsp" } },
-    { "inPlaylist": { "path": "Tetoris.nsp" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "artist": "Kasane" } },
+		{ "contains": { "artist": "Teto" } },
+		{ "contains": { "artist": "重音" } },
+		{ "contains": { "title": "Kasane" } },
+		{ "contains": { "title": "重 テ" } },
+		{ "inPlaylist": { "path": "Hitomania.nsp" } },
+		{ "inPlaylist": { "path": "Liar Dancer.nsp" } },
+		{ "inPlaylist": { "path": "Override.nsp" } },
+		{ "inPlaylist": { "path": "Tetoris.nsp" } }
+	],
+	"sort": "-dateadded"
 }

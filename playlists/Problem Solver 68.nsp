@@ -1,13 +1,13 @@
 {
-  "any": [
-    { "contains": { "title": "Unwelcome" } },
-    { "contains": { "title": "アル" } },
-    { "contains": { "title": "カリフォ" } },
-    { "contains": { "title": "ノビノビ" } },
-    { "contains": { "title": "ノリノリ" } },
-    { "contains": { "title": "ムツキ" } },
-    { "contains": { "title": "便利屋" } },
-    { "is": { "title": "ライアールダンサー" } }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "Unwelcome" } },
+		{ "contains": { "title": "アル" } },
+		{ "contains": { "title": "カリフォ" } },
+		{ "contains": { "title": "ノビノビ" } },
+		{ "contains": { "title": "ノリノリ" } },
+		{ "contains": { "title": "ムツキ" } },
+		{ "contains": { "title": "便利屋" } },
+		{ "is": { "title": "ライアールダンサー" } }
+	],
+	"sort": "-dateadded"
 }

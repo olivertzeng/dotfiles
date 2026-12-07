@@ -1,9 +1,9 @@
 {
-  "any":[
-    { "contains": { "title": "Tele" } },
-    { "contains": { "title": "caster" } },
-    { "contains": { "title": "B-Boy" } },
-    { "contains": { "title": "テレキャスター" } },
-    { "contains": { "title": "ボーイ" } }
-  ]
+	"any": [
+		{ "contains": { "title": "Tele" } },
+		{ "contains": { "title": "caster" } },
+		{ "contains": { "title": "B-Boy" } },
+		{ "contains": { "title": "テレキャスター" } },
+		{ "contains": { "title": "ボーイ" } }
+	]
 }

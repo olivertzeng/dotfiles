@@ -1,25 +1,9 @@
 {
-  "any": [
-    {
-      "contains": {
-        "title": "English"
-      }
-    },
-    {
-      "contains": {
-        "title": "Eng ver"
-      }
-    },
-    {
-      "contains": {
-        "artist": "Will Stetson"
-      }
-    },
-    {
-      "contains": {
-        "artist": "rachie"
-      }
-    }
-  ],
-  "sort": "-dateadded"
+	"any": [
+		{ "contains": { "title": "English" } },
+		{ "contains": { "title": "Eng ver" } },
+		{ "contains": { "artist": "Will Stetson" } },
+		{ "contains": { "artist": "rachie" } }
+	],
+	"sort": "-dateadded"
 }
