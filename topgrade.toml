@@ -11,18 +11,15 @@
 # (default: false)
 pre_sudo = true
 
-# Whether to self update
-#
-# this will be ignored if the binary is built without self update support
-#
-# available also via setting the environment variable TOPGRADE_NO_SELF_UPGRADE)
-no_self_update = true
+# Disable specific steps - same options as the command line flag
+# disable = ["self_update", "vim"]
+disable = ["self_update"]
 
 # Don't ask for confirmations (no default value)
 assume_yes = true
 
-# Do not ask to retry failed steps (default: false)
-no_retry = true
+# Whether to ask what to do after a step fails (default: true)
+ask_retry = false
 
 # Cleanup temporary or old files (default: false)
 cleanup = true
@@ -30,8 +27,9 @@ cleanup = true
 # Send a notification for every step (default: false)
 notify_each_step = true
 
-# Skip sending a notification at the end of a run (default: false)
-# skip_notify = true
+# When to send a notification at the end of a run
+# (default: "always", allowed values: "always", "never", "on_failure")
+# notify_end = "never"
 
 # Run specific steps - same options as the command line flag
 # only = ["system", "emacs"]
@@ -54,16 +52,19 @@ notify_each_step = true
 [commands]
 "Remove Unused" = "yay -Yc --noconfirm"
 "Lazy Plugins" = "nvim --headless '+Lazy! sync' +qa"
-"Mason LSPs" = "nvim +MasonUpdate +qa"
-"Treesitter Parsers" = "nvim +TSUpdateSync +qa"
+"Mason LSPs" = "nvim --headless '+Lazy! load mason.nvim' '+MasonUpdate' '+lua local n={}; for _,p in ipairs(require(\"mason-registry\").get_installed_packages()) do if p:get_installed_version() ~= p:get_latest_version() then n[#n+1]=p.name end end; if #n>0 then vim.cmd(\"MasonInstall \"..table.concat(n,\" \")) end' +qa"
+"Treesitter Parsers" = "nvim --headless '+lua pcall(vim.cmd, \"Lazy! load nvim-treesitter\"); if vim.fn.exists(\":TSUpdateSync\") == 2 then vim.cmd(\"TSUpdateSync\") else require(\"nvim-treesitter\").update(nil, { summary = true }):wait(300000) end' +qa"
+
 
 [python]
 enable_pip_review = true                         ###disabled by default
 enable_pip_review_local = true                   ###disabled by default
 
+
 [brew]
 greedy_cask = true
 autoremove = true
+
 
 [containers]
 # Specify the containers to ignore while updating (Wildcard supported)
@@ -79,6 +80,7 @@ system_prune = true
 # (default: false)
 # use_sudo = false
 
+
 [linux]
 # Arch Package Manager to use.
 # Allowed values:
@@ -88,6 +90,7 @@ arch_package_manager = "autodetect"
 # Arguments to pass yay (or paru) when updating packages
 yay_arguments = "--devel"
 show_arch_news = true
+
 
 [git]
 # How many repos to pull at max in parallel
@@ -101,6 +104,7 @@ repos = [ "~/gruvbox-plus-icon-pack" ]
 
 # Arguments to pass Git when pulling Repositories
 arguments = "--rebase --autostash"
+
 
 [firmware]
 # Offer to update firmware; if false just check for and display available updates
