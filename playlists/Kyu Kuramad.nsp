@@ -2,6 +2,24 @@
 	"any": [
 		{
 			"all": [
+				{ "inPlaylist": { "path": "Otomad.nsp" } },
+				{ "is": { "otodb": "Kyu-kurarin" } }
+			]
+		},
+		{
+			"all": [
+				{ "inPlaylist": { "path": "Otomad.nsp" } },
+				{ "is": { "album": "kyuKurarin" } }
+			]
+		},
+		{
+			"all": [
+				{ "is": { "otodb": "Kyu-kurarin" } },
+				{ "is": { "otodb": "otoMAD" } }
+			]
+		},
+		{
+			"all": [
 				{ "notContains": { "title": "きゅうくらりん" } },
 				{ "notContains": { "title": "きゅびずむ" } },
 				{ "notContains": { "title": "きゅびびびびずむ" } },

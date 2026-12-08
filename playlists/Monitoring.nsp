@@ -2,6 +2,7 @@
 	"any": [
 		{ "contains": { "title": "モニタリング" } },
 		{ "contains": { "title": "Monitoring" } }
+		{ "is": { "otodb": "Monitoring" } }
 	],
 	"sort": "-dateadded"
 }

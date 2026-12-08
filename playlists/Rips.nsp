@@ -1,17 +1,18 @@
 {
 	"any": [
+		{ "contains": { "artist": "Gunner" } },
 		{ "contains": { "artist": "TimmyTurnersGrandDad" } },
+		{ "is": { "artist": "JivaHou_304" } },
 		{ "is": { "artist": "Ripping Reapers" } },
 		{ "is": { "artist": "VvvvvaVvvvvvr" } },
+		{ "is": { "otodb": "high quality rip" } },
+		{ "is": { "title": "동네 빌런한테 가르침 받는 아루 리믹스" } },
 		{
 			"all": [
 				{ "is": { "artist": "옐로이" } },
 				{ "contains": { "title": "mario" } }
 			]
-		},
-		{ "is": { "title": "동네 빌런한테 가르침 받는 아루 리믹스" } },
-		{ "is": { "artist": "JivaHou_304" } },
-		{ "contains": { "artist": "Gunner" } }
+		}
 	],
 	"sort": "-dateadded"
 }

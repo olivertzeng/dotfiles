@@ -1,6 +1,7 @@
 {
 	"any": [
 		{ "contains": { "artist": "maimai" } },
+		{ "contains": { "artist": "舞萌" } },
 		{ "contains": { "title": "Arcaea" } },
 		{ "contains": { "title": "CHUNITHM" } },
 		{ "contains": { "title": "FREEDOM" } },

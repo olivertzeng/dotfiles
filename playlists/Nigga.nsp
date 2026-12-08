@@ -12,6 +12,7 @@
 		{ "contains": { "title": "모모이" } },
 		{ "contains": { "title": "OMG It's" } },
 		{ "is": { "title": "죽음 어질" } },
+		{ "is": { "otodb": "Saiba Momoi" } },
 		{
 			"all": [
 				{ "is": { "artist": "SilvaGunner" } },

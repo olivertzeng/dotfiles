@@ -2,7 +2,8 @@
 	"any": [
 		{ "contains": { "title": "教室" } },
 		{ "contains": { "title": "Beloved Tomboyish" } },
-		{ "contains": { "title": "Perfect Math Class" } }
+		{ "contains": { "title": "Perfect Math Class" } },
+		{ "is": { "otodb": "Cirno's Perfect Math Class" } }
 	],
 	"sort": "-dateadded"
 }
