@@ -54,9 +54,6 @@ export VISUAL="nvim"
 export SUDO_EDITOR="nvim"
 
 # some more aliases
-alias -g -- --help-all='-h 2>&1 | bat --language=help --style=plain'
-alias -g -- --help='--help 2>&1 | bat --language=help --style=plain'
-alias -g -- -h='-h 2>&1 | bat --language=help --style=plain'
 alias a="aria2c"
 alias bat='bat --color=always'
 alias c='clear'
