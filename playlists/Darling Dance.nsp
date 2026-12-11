@@ -1,6 +1,8 @@
 {
 	"any": [
 		{ "contains": { "title": "ダンス" } },
+		{ "contains": { "title": "달링댄스" } },
+		{ "contains": { "title": "달링 댄스" } },
 		{ "contains": { "title": "Darling" } },
 		{ "is": { "title": "【音MAD】Stalin Dance  Kairiki Hitler feat. Bruno Ganz" } },
 		{ "is": { "title": "Windows Dance" } },

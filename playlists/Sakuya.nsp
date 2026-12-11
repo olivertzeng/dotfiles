@@ -4,6 +4,7 @@
 		{ "contains": { "title": "Nights of Nights" } },
 		{ "contains": { "title": "オブ・ナイツ" } },
 		{ "contains": { "title": "Flowering Night" } },
+		{ "is": { "title": "초 : 역전 · 오브 · 재판" } },
 		{ "is": { "title": "ﾅｲﾂﾀﾝﾋﾟﾝ" } }
 	],
 	"sort": "-dateadded"

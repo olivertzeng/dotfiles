@@ -1,9 +1,11 @@
 {
 	"any": [
+		{ "contains": { "title": "B-Boy" } },
 		{ "contains": { "title": "Tele" } },
 		{ "contains": { "title": "caster" } },
-		{ "contains": { "title": "B-Boy" } },
 		{ "contains": { "title": "テレキャスター" } },
-		{ "contains": { "title": "ボーイ" } }
+		{ "contains": { "title": "ボーイ" } },
+		{ "contains": { "title": "비보이" } },
+		{ "contains": { "title": "텔레케스터" } }
 	]
 }

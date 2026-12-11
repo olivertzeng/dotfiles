@@ -112,7 +112,8 @@
 				{ "is": { "title": "두근 어질" } },
 				{ "is": { "artist": "생쥐" } }
 			]
-		}
+		},
+		{ "is": { "otodb": "きゅうくらりん音madリンク" } }
 	],
 	"sort": "-dateadded"
 }

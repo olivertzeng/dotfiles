@@ -1,0 +1,7 @@
+{
+  "any": [
+    { "contains": { "title": "松田" } },
+    { "is": { "title": "title" } }
+  ],
+  "sort": "-dateadded"
+}

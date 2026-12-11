@@ -4,7 +4,7 @@
 		{ "contains": { "title": "あぱつ" } },
 		{ "contains": { "title": "真島" } },
 		{ "contains": { "title": "茂樹" } },
-		{ "is": { "title": "title" } }
+		{ "is": { "otodb": "真島茂樹" } }
 	],
 	"sort": "-dateadded"
 }

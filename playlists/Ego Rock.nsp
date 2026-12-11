@@ -3,10 +3,11 @@
 		{ "isNot": { "album": "kyuKurarin" } },
 		{
 			"any": [
+				{ "contains": { "title": "Ego Rock" } },
 				{ "contains": { "title": "エゴ" } },
 				{ "contains": { "title": "ック" } },
-				{ "contains": { "title": "Ego Rock" } },
-				{ "is": { "title": "[합작단품] 츠루기 - 오버 록" } }
+				{ "is": { "title": "[합작단품] 츠루기 - 오버 록" } },
+				{ "is": { "title": "역전재판9 ~ 사이코-록 ~" } }
 			]
 		}
 	],

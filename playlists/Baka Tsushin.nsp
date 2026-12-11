@@ -1,0 +1,7 @@
+{
+  "any": [
+    { "contains": { "title": "バカ" } },
+    { "contains": { "title": "通信" } }
+  ],
+  "sort": "-dateadded"
+}
