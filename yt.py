@@ -27,6 +27,7 @@ import shlex
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -1313,7 +1314,7 @@ def enforce_names(
 			or "Unknown"
 		)
 
-		prefix = f"{song.track:03d} - "
+		prefix = f"{song.track:04d} - "
 		suffix = f" [{song.id}].m4a"
 		title_budget = (
 			MAX_FILENAME_BYTES
@@ -1798,13 +1799,10 @@ def sync(
 			console.log(f"[dim] - Track {d.track}: {d.title} [{d.id}][/dim]")
 		remote_songs = unique_songs
 
-	# -- Squash track numbers (1..N+M in merged order) --
-	for i, song in enumerate(remote_songs):
-		song.track = i + 1
-
 	console.log(f"[green]Playlist:[/green] {album_name} ({len(remote_songs)} songs)")
 
 	# -- Load old index (cache + SB hashes + otoDB/Niconico tags) --
+	old_index_data: dict = {}
 	old_hashes: dict[str, str] = {}
 	old_counts: dict[str, int] = {}
 	old_otodb_status: dict[str, str] = {}
@@ -1820,21 +1818,45 @@ def sync(
 	if index_path.exists():
 		try:
 			with open(index_path, encoding="utf-8") as f:
-				for s in json.load(f).get("songs", []):
-					if "id" not in s:
-						continue
-					old_hashes[s["id"]] = s.get("sb_hash", "")
-					old_counts[s["id"]] = s.get("sb_count", 0)
-					old_otodb_status[s["id"]] = s.get("otodb_status", "")
-					old_otodb_work_id[s["id"]] = s.get("otodb_work_id")
-					old_otodb_tags[s["id"]] = s.get("otodb_tags") or []
-					old_nico_status[s["id"]] = s.get("nico_status", "")
-					old_nico_tags[s["id"]] = s.get("nico_tags") or []
-					old_bili_status[s["id"]] = s.get("bili_status", "")
-					old_bili_tags[s["id"]] = s.get("bili_tags") or []
-					old_meta[s["id"]] = s
+				old_index_data = json.load(f)
+			for s in old_index_data.get("songs", []):
+				if "id" not in s:
+					continue
+				old_hashes[s["id"]] = s.get("sb_hash", "")
+				old_counts[s["id"]] = s.get("sb_count", 0)
+				old_otodb_status[s["id"]] = s.get("otodb_status", "")
+				old_otodb_work_id[s["id"]] = s.get("otodb_work_id")
+				old_otodb_tags[s["id"]] = s.get("otodb_tags") or []
+				old_nico_status[s["id"]] = s.get("nico_status", "")
+				old_nico_tags[s["id"]] = s.get("nico_tags") or []
+				old_bili_status[s["id"]] = s.get("bili_status", "")
+				old_bili_tags[s["id"]] = s.get("bili_tags") or []
+				old_meta[s["id"]] = s
 		except Exception:
 			pass
+
+	# -- Assign permanent track numbers (1 = oldest .. N = newest) --
+	# remote_songs is merged newest -> oldest; reverse to process oldest -> newest
+	remote_songs_oldest = list(reversed(remote_songs))
+	if old_index_data.get("numbering_order") == "oldest_first":
+		old_tracks: dict[str, int] = {
+			vid: int(meta["track"])
+			for vid, meta in old_meta.items()
+			if meta.get("track") is not None
+		}
+		next_track = max(old_tracks.values(), default=0) + 1
+		for song in remote_songs_oldest:
+			if song.id in old_tracks:
+				song.track = old_tracks[song.id]
+			else:
+				song.track = next_track
+				next_track += 1
+	else:
+		# One-time migration: 1 = oldest, N = newest
+		for i, song in enumerate(remote_songs_oldest):
+			song.track = i + 1
+	remote_songs_oldest.sort(key=lambda s: s.track)
+	remote_songs = remote_songs_oldest
 
 	# -- Backfill metadata from cached index (.yt_index.json first) --
 	for song in remote_songs:
@@ -1962,8 +1984,9 @@ def sync(
 			)
 			with make_progress() as p:
 				task = p.add_task("Thumbnails", total=len(thumb_tasks))
+				thumb_tmp_dir = Path(tempfile.gettempdir())
 				for path, song in thumb_tasks:
-					thumb = fetch_thumbnail(song, staging_dir)
+					thumb = fetch_thumbnail(song, thumb_tmp_dir)
 					if thumb:
 						if embed_thumbnail(path, thumb):
 							console.log(f"[green]Thumbnail:[/green] {path.name}")
@@ -2379,8 +2402,9 @@ def sync(
 			)
 			with make_progress() as p:
 				task = p.add_task("Thumbnails (SB)", total=len(sb_thumb_tasks))
+				thumb_tmp_dir = Path(tempfile.gettempdir())
 				for path, song in sb_thumb_tasks:
-					thumb = fetch_thumbnail(song, staging_dir)
+					thumb = fetch_thumbnail(song, thumb_tmp_dir)
 					if thumb:
 						if embed_thumbnail(path, thumb):
 							console.log(f"[green]Thumbnail (SB):[/green] {path.name}")
@@ -2413,7 +2437,7 @@ def sync(
 				task = p.add_task("Lyrics", total=len(vids_need_lyrics))
 				with ThreadPoolExecutor(max_workers=PARALLEL_DOWNLOADS) as pool:
 					futs = {
-						pool.submit(do_lyrics, s, path, work_dir, staging_dir): s
+						pool.submit(do_lyrics, s, path, work_dir, Path(tempfile.gettempdir())): s
 						for s, path in vids_need_lyrics
 					}
 					for fut in as_completed(futs):
@@ -2488,7 +2512,17 @@ def sync(
 				}
 			)
 
-	with open(index_path, "w", encoding="utf-8") as f:
+	# Preserve protected local files (e.g. if Nico/Bili fetch failed) so permanent track IDs aren't lost
+	seen_final_ids = {entry["id"] for entry in final_songs}
+	for vid, p in local_map.items():
+		if vid not in seen_final_ids and vid in old_meta:
+			preserved = dict(old_meta[vid])
+			preserved["file"] = p.name
+			final_songs.append(preserved)
+	final_songs.sort(key=lambda entry: int(entry.get("track") or 0))
+
+	tmp_index_path = index_path.with_suffix(".json.tmp")
+	with open(tmp_index_path, "w", encoding="utf-8") as f:
 		json.dump(
 			{
 				"album": album_name,
@@ -2496,6 +2530,7 @@ def sync(
 				"nico_url": nico_url,
 				"bili_url": bili_url,
 				"year": album_year,
+				"numbering_order": "oldest_first",
 				"updated": datetime.now().isoformat(),
 				"songs": final_songs,
 			},
@@ -2503,6 +2538,7 @@ def sync(
 			ensure_ascii=False,
 			indent=2,
 		)
+	tmp_index_path.replace(index_path)
 
 	console.log(
 		f"[bold green]Sync complete![/bold green] {len(final_songs)} songs indexed."
