@@ -1,6 +1,11 @@
 {
   "any": [
-    { "contains": { "title": "バカ" } },
+	{
+	"any": [
+		{ "contains": { "title": "バカ" } },
+		{ "isNot": { "title": "バカ犬エマGB" } }
+	  ]
+	},
     { "contains": { "title": "通信" } }
   ],
   "sort": "-dateadded"
