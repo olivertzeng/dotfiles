@@ -1,0 +1,152 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{settings}[2025/01/01 Clean Markdown-style XeLaTeX Settings]
+
+% === Default Metadata for Cover === %
+\title{Untitled Document}
+\author{}
+\date{\today}
+
+% === Page Layout & Markdown-like Paragraphs === %
+\RequirePackage[top=2cm, bottom=2cm, left=2.5cm, right=2.5cm, headheight=14pt]{geometry}
+\RequirePackage{parskip} % Blank line between paragraphs, no first-line indent %
+\RequirePackage{fancyhdr}
+
+% === Fonts & CJK (XeLaTeX Only) === %
+\RequirePackage{fontspec}
+\RequirePackage{xeCJK}
+\setmonofont{JetBrainsMonoNerdFont-Regular.ttf}
+\setCJKmainfont{LXGWWenKai Nerd Font Medium}
+
+% === Math, Colors, Graphics & Tables === %
+\RequirePackage{amsmath, amssymb}
+\RequirePackage[dvipsnames, svgnames]{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{enumitem}
+\setlist{nosep, leftmargin=1.5em} % Compact Markdown-like lists %
+
+% === Header & Footer === %
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{black!55}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{black!55}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{black!15}\leaders\hrule height \headrulewidth\hfill}}
+
+% === Code Highlighting (minted) === %
+\RequirePackage{minted}
+\usemintedstyle{gruvbox-light}
+\setminted{autogobble, fontsize=\small, numbersep=4pt, tabsize=4}
+
+% === TikZ & tcolorbox === %
+\RequirePackage{tikz}
+\usetikzlibrary{calc, shapes.geometric}
+\RequirePackage[most]{tcolorbox}
+\tcbuselibrary{minted}
+
+% === Hex Cover Page (Reads \title, \author, \date) === %
+\NewDocumentCommand{\makecover}{ O{NavyBlue} O{} }{%
+  \thispagestyle{empty}% Keep cover clean without affecting later pages %
+  \begin{tikzpicture}[remember picture, overlay]
+    \fill[#1] (current page.south west) rectangle (current page.north east);
+    \foreach \anchor/\dx/\dy/\sh/\smin/\smax in {
+      west/2.5/-5/60/4/22,
+      north west/2.5/0/60/2/22,
+      north east/0/-9.5/90/2/22,
+      south east/-0.2/-0.45/85/6/20
+    }{
+      \foreach \i in {\smin, ..., \smax}{
+        \node[rounded corners, #1!\sh, draw, regular polygon, regular polygon sides=6,
+          minimum size=\i cm, ultra thick] at ($(current page.\anchor)+(\dx,\dy)$) {};
+      }
+    }
+    % Title, Date & Author %
+    \node[left, white, text width=0.65\paperwidth, align=right] at ($(current page.north east)+(-1.2cm,-9.5cm)$) {%
+      {\fontsize{28}{34}\selectfont\bfseries \@title}\\[0.8em]
+      {\Large\color{white!80}\@date}\\[0.5em]
+      {\large\textsc{\color{white!90}\@author}}
+    };
+    % Optional Hex Badge %
+    \if\relax\detokenize{#2}\relax\else
+      \node[rounded corners, fill=#1!70!black, text=white, regular polygon,
+        regular polygon sides=6, minimum size=2.5cm, ultra thick]
+        at ($(current page.west)+(2.5,-5)$) {\LARGE\bfseries #2};
+    \fi
+  \end{tikzpicture}
+  \newpage
+}
+
+% === Markdown-style Callouts (note / tip / warn / danger / idea) === %
+\tcbset{
+  callout base/.style={
+    enhanced, breakable, sharp corners=west, boxrule=0pt,
+    borderline west={3pt}{0pt}{#1},
+    colback=#1!6!white, colbacktitle=#1!6!white, coltitle=#1!80!black,
+    fonttitle=\bfseries, toptitle=5pt, bottomtitle=1pt, top=2pt, bottom=6pt
+  },
+  callout/note/.style={callout base=RoyalBlue},
+  callout/tip/.style={callout base=ForestGreen},
+  callout/warn/.style={callout base=BurntOrange},
+  callout/danger/.style={callout base=BrickRed},
+  callout/idea/.style={callout base=Purple}
+}
+\NewTColorBox{callout}{ O{note} O{} }{
+  callout/#1,
+  title={\if\relax\detokenize{#2}\relax\MakeUppercase{#1}\else#2\fi}
+}
+
+% === Code Block (Markdown ```lang) === %
+\NewTCBListing{codeblock}{ O{} m }{
+  enhanced, breakable, listing only,
+  colback=black!3, colframe=black!15, boxrule=0.6pt, arc=4pt,
+  title={#1}, coltitle=black!80, colbacktitle=black!8, fonttitle=\bfseries\small,
+  listing engine=minted, minted language=#2
+}
+
+% === Two-Column Split Box === %
+\NewTColorBox{splitbox}{ O{black!30} }{
+  enhanced, sidebyside, sidebyside align=top, boxrule=0pt, toprule=1pt, bottomrule=1pt,
+  colback=white, colframe=#1, segmentation style={solid, #1}
+}
+
+% === Image Card (Markdown ![](path)) === %
+\NewDocumentCommand{\img}{ O{0.8} m O{} }{%
+  \begin{figure}[htbp]
+    \centering
+    \begin{tcolorbox}[width=#1\linewidth, boxrule=0.6pt, colframe=black!15, colback=white,
+      arc=4pt, boxsep=0pt, left=4pt, right=4pt, top=4pt, bottom=4pt]
+      \includegraphics[width=\linewidth]{#2}
+    \end{tcolorbox}
+    \if\relax\detokenize{#3}\relax\else\caption{#3}\fi
+  \end{figure}%
+}
+
+% === Inline Markdown Widgets === %
+\NewTotalTCBox{\code}{ v }{
+  on line, arc=3pt, boxrule=0pt, colback=black!6, coltext=BrickRed!85!black,
+  boxsep=0pt, left=3pt, right=3pt, top=1.5pt, bottom=1.5pt, fontupper=\ttfamily\small
+}{#1}
+\NewTotalTCBox{\hl}{ O{Dandelion} m }{
+  on line, arc=2pt, boxrule=0pt, colback=#1!25!white,
+  boxsep=0pt, left=2pt, right=2pt, top=1.5pt, bottom=1.5pt
+}{#2}
+\NewTotalTCBox{\pill}{ O{RoyalBlue} m }{
+  on line, arc=6pt, boxrule=0.6pt, colback=#1!10!white, colframe=#1!60!black,
+  boxsep=0pt, left=5pt, right=5pt, top=1.5pt, bottom=1.5pt, fontupper=\small\sffamily
+}{#2}
+\NewTotalTCBox{\kbd}{ m }{
+  on line, arc=2.5pt, boxrule=0.6pt, bottomrule=1.5pt, colback=black!4, colframe=black!35,
+  boxsep=0pt, left=3.5pt, right=3.5pt, top=1.5pt, bottom=1.5pt, fontupper=\footnotesize\ttfamily
+}{#1}
+
+% === Horizontal Rule & Task Checkboxes === %
+\newcommand{\hr}{\par\medskip\noindent\tikz\draw[black!20, line width=0.8pt] (0,0) -- (\linewidth,0);\par\medskip}
+\newcommand{\todo}{\tikz[baseline=-0.15em]\draw[black!45, thick, rounded corners=1.5pt] (0,0) rectangle (0.85em,0.85em);\ }
+\newcommand{\done}{\tikz[baseline=-0.15em]{
+  \filldraw[ForestGreen, rounded corners=1.5pt] (0,0) rectangle (0.85em,0.85em);
+  \draw[white, line width=1.1pt, line cap=round, line join=round] (0.2em,0.42em) -- (0.38em,0.22em) -- (0.68em,0.65em);
+}\ }
+
+% === Hyperlinks & Smart References (Keep Last) === %
+\RequirePackage[colorlinks=true, linkcolor=NavyBlue, urlcolor=RoyalBlue, citecolor=ForestGreen]{hyperref}
+\RequirePackage[noabbrev, nameinlink]{cleveref}
