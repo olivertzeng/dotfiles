@@ -1,5 +1,5 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{settings}[2025/01/01 Clean Markdown-style XeLaTeX Settings]
+\ProvidesPackage{settings}[2025/01/01 Gruvbox Dark Markdown-style XeLaTeX Settings]
 
 % === Default Metadata for Cover === %
 \title{Untitled Document}
@@ -7,15 +7,24 @@
 \date{\today}
 
 % === Page Layout & Markdown-like Paragraphs === %
-\RequirePackage[top=2cm, bottom=2cm, left=2.5cm, right=2.5cm, headheight=14pt]{geometry}
+\RequirePackage[top=2.2cm, bottom=2cm, left=2.5cm, right=2.5cm, headheight=28pt, headsep=14pt]{geometry}
 \RequirePackage{parskip} % Blank line between paragraphs, no first-line indent %
 \RequirePackage{fancyhdr}
 
-% === Fonts & CJK (XeLaTeX Only) === %
+% === Fonts & CJK / Japanese (XeLaTeX Only) === %
 \RequirePackage{fontspec}
 \RequirePackage{xeCJK}
-\setmonofont{JetBrainsMonoNerdFont-Regular.ttf}
-\setCJKmainfont{LXGWWenKai Nerd Font Medium}
+\setmonofont{Maple Mono NF CN}
+\setmainfont{FakePearl-Regular.ttf}[
+  BoldFont = FakePearl-SemiBold.ttf,
+  AutoFakeSlant = 0.15
+]
+\setCJKmainfont{FakePearl-Regular.ttf}[
+  BoldFont = FakePearl-SemiBold.ttf,
+  AutoFakeSlant = 0.15
+]
+% Optional: uncomment below if you ever need strict JP kanji glyph forms %
+% \newCJKfontfamily\jpFont{Noto Serif CJK JP} %
 
 % === Math, Colors, Graphics & Tables === %
 \RequirePackage{amsmath, amssymb}
@@ -23,19 +32,40 @@
 \RequirePackage{graphicx}
 \RequirePackage{booktabs}
 \RequirePackage{enumitem}
-\setlist{nosep, leftmargin=1.5em} % Compact Markdown-like lists %
+\setlist{nosep, leftmargin=1.5em}
+
+% === Gruvbox Dark Palette === %
+\definecolor{bgDark}{HTML}{282828}
+\definecolor{bgHard}{HTML}{1D2021}
+\definecolor{bgSoft}{HTML}{3C3836}
+\definecolor{fgLight}{HTML}{EBDBB2}
+\definecolor{fgMuted}{HTML}{A89984}
+\definecolor{gruvRed}{HTML}{FB4934}
+\definecolor{gruvGreen}{HTML}{B8BB26}
+\definecolor{gruvYellow}{HTML}{FABD2F}
+\definecolor{gruvBlue}{HTML}{83A598}
+\definecolor{gruvPurple}{HTML}{D3869B}
+\definecolor{gruvAqua}{HTML}{8EC07C}
+\definecolor{gruvOrange}{HTML}{FE8019}
+
+% === Apply Dark Mode Globally === %
+\AtBeginDocument{%
+  \pagecolor{bgDark}%
+  \color{fgLight}%
+  \let\default@color\current@color%
+}
 
 % === Header & Footer === %
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{black!55}\nouppercase{\leftmark}}
-\fancyfoot[C]{\small\color{black!55}\thepage}
+\fancyhead[L]{\linespread{1}\selectfont\small\color{fgMuted}\nouppercase{\leftmark}}
+\fancyfoot[C]{\linespread{1}\selectfont\small\color{fgMuted}\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{black!15}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bgSoft}\leaders\hrule height \headrulewidth\hfill}}
 
-% === Code Highlighting (minted) === %
+% === Code Highlighting (minted Dark) === %
 \RequirePackage{minted}
-\usemintedstyle{gruvbox-light}
+\usemintedstyle{gruvbox-dark}
 \setminted{autogobble, fontsize=\small, numbersep=4pt, tabsize=4}
 
 % === TikZ & tcolorbox === %
@@ -43,32 +73,33 @@
 \usetikzlibrary{calc, shapes.geometric}
 \RequirePackage[most]{tcolorbox}
 \tcbuselibrary{minted}
+\tcbset{coltext=fgLight}
 
 % === Hex Cover Page (Reads \title, \author, \date) === %
-\NewDocumentCommand{\makecover}{ O{NavyBlue} O{} }{%
-  \thispagestyle{empty}% Keep cover clean without affecting later pages %
+\NewDocumentCommand{\makeCover}{ O{bgHard} O{} }{%
+  \thispagestyle{empty}%
   \begin{tikzpicture}[remember picture, overlay]
     \fill[#1] (current page.south west) rectangle (current page.north east);
     \foreach \anchor/\dx/\dy/\sh/\smin/\smax in {
-      west/2.5/-5/60/4/22,
-      north west/2.5/0/60/2/22,
-      north east/0/-9.5/90/2/22,
-      south east/-0.2/-0.45/85/6/20
+      west/2.5/-5/75/4/22,
+      north west/2.5/0/75/2/22,
+      north east/0/-9.5/85/2/22,
+      south east/-0.2/-0.45/80/6/20
     }{
       \foreach \i in {\smin, ..., \smax}{
-        \node[rounded corners, #1!\sh, draw, regular polygon, regular polygon sides=6,
+        \node[rounded corners, #1!\sh!white, draw, regular polygon, regular polygon sides=6,
           minimum size=\i cm, ultra thick] at ($(current page.\anchor)+(\dx,\dy)$) {};
       }
     }
     % Title, Date & Author %
-    \node[left, white, text width=0.65\paperwidth, align=right] at ($(current page.north east)+(-1.2cm,-9.5cm)$) {%
+    \node[left, fgLight, text width=0.65\paperwidth, align=right] at ($(current page.north east)+(-1.2cm,-9.5cm)$) {%
       {\fontsize{28}{34}\selectfont\bfseries \@title}\\[0.8em]
-      {\Large\color{white!80}\@date}\\[0.5em]
-      {\large\textsc{\color{white!90}\@author}}
+      {\Large\color{fgMuted}\@date}\\[0.5em]
+      {\large\textsc{\color{fgLight!85}\@author}}
     };
     % Optional Hex Badge %
     \if\relax\detokenize{#2}\relax\else
-      \node[rounded corners, fill=#1!70!black, text=white, regular polygon,
+      \node[rounded corners, fill=gruvOrange!80!black, text=fgLight, regular polygon,
         regular polygon sides=6, minimum size=2.5cm, ultra thick]
         at ($(current page.west)+(2.5,-5)$) {\LARGE\bfseries #2};
     \fi
@@ -78,17 +109,18 @@
 
 % === Markdown-style Callouts (note / tip / warn / danger / idea) === %
 \tcbset{
-  callout base/.style={
+  calloutBase/.style={
     enhanced, breakable, sharp corners=west, boxrule=0pt,
     borderline west={3pt}{0pt}{#1},
-    colback=#1!6!white, colbacktitle=#1!6!white, coltitle=#1!80!black,
-    fonttitle=\bfseries, toptitle=5pt, bottomtitle=1pt, top=2pt, bottom=6pt
+    colback=#1!12!bgHard, colbacktitle=#1!12!bgHard, coltitle=#1,
+    coltext=fgLight, fonttitle=\bfseries,
+    toptitle=6pt, bottomtitle=2pt, top=2pt, bottom=6pt
   },
-  callout/note/.style={callout base=RoyalBlue},
-  callout/tip/.style={callout base=ForestGreen},
-  callout/warn/.style={callout base=BurntOrange},
-  callout/danger/.style={callout base=BrickRed},
-  callout/idea/.style={callout base=Purple}
+  callout/note/.style={calloutBase=gruvBlue},
+  callout/tip/.style={calloutBase=gruvGreen},
+  callout/warn/.style={calloutBase=gruvOrange},
+  callout/danger/.style={calloutBase=gruvRed},
+  callout/idea/.style={calloutBase=gruvPurple}
 }
 \NewTColorBox{callout}{ O{note} O{} }{
   callout/#1,
@@ -96,25 +128,40 @@
 }
 
 % === Code Block (Markdown ```lang) === %
-\NewTCBListing{codeblock}{ O{} m }{
+\NewTCBListing{codeBlock}{ O{} m }{
   enhanced, breakable, listing only,
-  colback=black!3, colframe=black!15, boxrule=0.6pt, arc=4pt,
-  title={#1}, coltitle=black!80, colbacktitle=black!8, fonttitle=\bfseries\small,
+  colback=bgHard, colframe=bgSoft, boxrule=0.8pt, arc=5pt,
+  title={#1}, coltitle=fgLight, colbacktitle=bgSoft, fonttitle=\bfseries\small,
   listing engine=minted, minted language=#2
 }
 
-% === Two-Column Split Box === %
-\NewTColorBox{splitbox}{ O{black!30} }{
-  enhanced, sidebyside, sidebyside align=top, boxrule=0pt, toprule=1pt, bottomrule=1pt,
-  colback=white, colframe=#1, segmentation style={solid, #1}
+% === Modern Multi-Column Cards (Replaces ugly left/right split) === %
+\newenvironment{cardRow}[1][2]{%
+  \begin{tcbraster}[raster columns=#1, raster equal height=rows, raster column skip=4mm, raster row skip=4mm]%
+}{\end{tcbraster}}
+
+\NewTColorBox{card}{ O{} }{
+  enhanced, colback=bgHard, colframe=bgSoft, boxrule=0.8pt, arc=5pt,
+  coltitle=fgLight, colbacktitle=bgSoft, coltext=fgLight, fonttitle=\bfseries\small,
+  title={#1}, top=6pt, bottom=6pt, left=8pt, right=8pt
 }
 
-% === Image Card (Markdown ![](path)) === %
+% === Sleek Bicolor Split Box (Optional quick 2-part panel) === %
+\NewTColorBox{splitBox}{ O{gruvBlue} }{
+  enhanced, bicolor, sidebyside, sidebyside align=top, sidebyside gap=8mm,
+  arc=5pt, boxrule=0.8pt, colframe=bgSoft,
+  borderline north={2pt}{0pt}{#1},
+  colback=bgHard, colbacklower=bgSoft!55!bgHard, coltext=fgLight,
+  segmentation style={dashed, fgMuted!50!bgDark, line width=0.8pt},
+  top=8pt, bottom=8pt, left=8pt, right=8pt
+}
+
+% === Image Card === %
 \NewDocumentCommand{\img}{ O{0.8} m O{} }{%
   \begin{figure}[htbp]
     \centering
-    \begin{tcolorbox}[width=#1\linewidth, boxrule=0.6pt, colframe=black!15, colback=white,
-      arc=4pt, boxsep=0pt, left=4pt, right=4pt, top=4pt, bottom=4pt]
+    \begin{tcolorbox}[width=#1\linewidth, boxrule=0.8pt, colframe=bgSoft, colback=bgHard,
+      arc=5pt, boxsep=0pt, left=4pt, right=4pt, top=4pt, bottom=4pt]
       \includegraphics[width=\linewidth]{#2}
     \end{tcolorbox}
     \if\relax\detokenize{#3}\relax\else\caption{#3}\fi
@@ -123,30 +170,42 @@
 
 % === Inline Markdown Widgets === %
 \NewTotalTCBox{\code}{ v }{
-  on line, arc=3pt, boxrule=0pt, colback=black!6, coltext=BrickRed!85!black,
-  boxsep=0pt, left=3pt, right=3pt, top=1.5pt, bottom=1.5pt, fontupper=\ttfamily\small
+  on line, arc=3pt, boxrule=0pt, colback=bgSoft, coltext=gruvOrange,
+  boxsep=0pt, left=3.5pt, right=3.5pt, top=1.5pt, bottom=1.5pt, fontupper=\ttfamily\small
 }{#1}
-\NewTotalTCBox{\hl}{ O{Dandelion} m }{
-  on line, arc=2pt, boxrule=0pt, colback=#1!25!white,
-  boxsep=0pt, left=2pt, right=2pt, top=1.5pt, bottom=1.5pt
+\NewTotalTCBox{\hl}{ O{gruvYellow} m }{
+  on line, arc=2pt, boxrule=0pt, colback=#1!28!bgDark, coltext=fgLight,
+  boxsep=0pt, left=2.5pt, right=2.5pt, top=1.5pt, bottom=1.5pt
 }{#2}
-\NewTotalTCBox{\pill}{ O{RoyalBlue} m }{
-  on line, arc=6pt, boxrule=0.6pt, colback=#1!10!white, colframe=#1!60!black,
+\NewTotalTCBox{\pill}{ O{gruvAqua} m }{
+  on line, arc=6pt, boxrule=0.6pt, colback=#1!18!bgDark, colframe=#1, coltext=#1,
   boxsep=0pt, left=5pt, right=5pt, top=1.5pt, bottom=1.5pt, fontupper=\small\sffamily
 }{#2}
 \NewTotalTCBox{\kbd}{ m }{
-  on line, arc=2.5pt, boxrule=0.6pt, bottomrule=1.5pt, colback=black!4, colframe=black!35,
-  boxsep=0pt, left=3.5pt, right=3.5pt, top=1.5pt, bottom=1.5pt, fontupper=\footnotesize\ttfamily
+  on line, arc=2.5pt, boxrule=0.6pt, bottomrule=1.5pt, colback=bgSoft, colframe=fgMuted,
+  coltext=fgLight, boxsep=0pt, left=3.5pt, right=3.5pt, top=1.5pt, bottom=1.5pt,
+  fontupper=\footnotesize\ttfamily
 }{#1}
 
-% === Horizontal Rule & Task Checkboxes === %
-\newcommand{\hr}{\par\medskip\noindent\tikz\draw[black!20, line width=0.8pt] (0,0) -- (\linewidth,0);\par\medskip}
-\newcommand{\todo}{\tikz[baseline=-0.15em]\draw[black!45, thick, rounded corners=1.5pt] (0,0) rectangle (0.85em,0.85em);\ }
-\newcommand{\done}{\tikz[baseline=-0.15em]{
-  \filldraw[ForestGreen, rounded corners=1.5pt] (0,0) rectangle (0.85em,0.85em);
-  \draw[white, line width=1.1pt, line cap=round, line join=round] (0.2em,0.42em) -- (0.38em,0.22em) -- (0.68em,0.65em);
-}\ }
+% === Horizontal Rule & Aligned Task Checkboxes === %
+\newcommand{\hr}{\par\medskip\noindent\tikz\draw[bgSoft, line width=1pt] (0,0) -- (\linewidth,0);\par\medskip}
+
+\newcommand{\todo}{%
+  \tikz[baseline=-0.12em]{
+    \draw[fgMuted, line width=1pt, rounded corners=1.5pt] (0, -0.25em) rectangle (0.82em, 0.57em);
+  }%
+}
+\newcommand{\done}{%
+  \tikz[baseline=-0.12em]{
+    \filldraw[gruvGreen, line width=1pt, rounded corners=1.5pt] (0, -0.25em) rectangle (0.82em, 0.57em);
+    \draw[bgHard, line width=1.2pt, line cap=round, line join=round]
+      (0.18em, 0.16em) -- (0.36em, -0.04em) -- (0.66em, 0.38em);
+  }%
+}
+
+\newlist{checkList}{itemize}{2}
+\setlist[checkList]{label=\todo, leftmargin=1.8em, itemsep=0.3em}
 
 % === Hyperlinks & Smart References (Keep Last) === %
-\RequirePackage[colorlinks=true, linkcolor=NavyBlue, urlcolor=RoyalBlue, citecolor=ForestGreen]{hyperref}
+\RequirePackage[colorlinks=true, linkcolor=gruvBlue, urlcolor=gruvAqua, citecolor=gruvGreen]{hyperref}
 \RequirePackage[noabbrev, nameinlink]{cleveref}

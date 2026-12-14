@@ -1,0 +1,419 @@
+\documentclass[12pt, a4paper]{article}
+
+% 讓 XeLaTeX 從上一層目錄載入 settings.sty
+\makeatletter
+\def\input@path{{../}}
+\makeatother
+\usepackage{settings}
+
+% === 覆寫 settings.sty 的間距，讓閱讀更寬鬆舒服 ===
+\setlist{itemsep=0.6em, parsep=0.3em, topsep=0.6em, leftmargin=1.8em}
+\setlength{\parskip}{1.1em}
+
+% === 逐漢字精準振假名學習巨集 ===
+% 單一漢字 + 對應的假名（正上方精準對齊）
+\newcommand{\rb}[2]{%
+  \leavevmode\begingroup%
+  \renewcommand{\arraystretch}{0}%
+  \begin{tabular}[b]{@{}c@{}}%
+    {\fontsize{7.5pt}{8pt}\selectfont\color{gruvAqua}#2}\\[2.5pt]%
+    {\color{gruvYellow}#1}%
+  \end{tabular}%
+  \endgroup%
+}
+
+% 純假名（例如送假名「え」或連接詞）
+\newcommand{\jpk}[1]{%
+  \textcolor{gruvYellow}{#1}%
+}
+
+% 首次出現的日文詞：逐字假名組合 + (音節切分 romaji / 中文意思)
+\newcommand{\jpFirst}[3]{%
+  #1\,\textcolor{fgMuted}{\small(#2 / #3)}%
+}
+
+% 再次出現的日文詞：只保留逐字假名組合
+\newcommand{\jp}[1]{#1}
+
+% 已熟記單字（永久免假名、免 romaji，以溫和綠色標示）
+\newcommand{\jpKnown}[1]{%
+  \textcolor{gruvGreen}{#1}%
+}
+
+% === PDF 缺漏補齊專用方框（編譯後顯眼標注） ===
+\NewTColorBox{mathfix}{ O{原 PDF 缺漏，依上下文補齊} }{
+  enhanced, breakable,
+  colback=gruvOrange!10!bgHard,
+  colframe=gruvOrange,
+  coltitle=bgHard,
+  colbacktitle=gruvOrange,
+  fonttitle=\bfseries\small,
+  title={#1},
+  boxrule=1.2pt,
+  arc=4pt,
+  top=8pt, bottom=8pt, left=10pt, right=10pt,
+  before skip=12pt, after skip=12pt
+}
+
+% === 封面資訊 ===
+\title{微分・積分 30 講\\{\Large\color{fgMuted} 日常高頻詞學習版（第 1 講）}}
+\author{原著：志賀浩二（1988 年 2 月）}
+\date{第 1 批修訂版：逐字振假名＋日常詞精選}
+
+\begin{document}
+
+% 設定舒適的大字體與寬鬆行距
+\fontsize{13pt}{24pt}\selectfont
+
+% 產生 Hex 封面頁
+\makeCover[bgHard][30講]
+
+% === 閱讀說明與實驗預覽 ===
+\begin{callout}[tip][本次學習詞彙清單（共 10 個新漢字詞 + 2 個連接詞）]
+  \begin{itemize}
+    \item \textbf{\textcolor{gruvGreen}{已熟記（永久免注音）}}：\jpKnown{勉強}（benkyou）。
+    \item \textbf{\textcolor{gruvYellow}{逐字振假名規則}}：每個漢字正上方只對應它自己的讀音，例如 \rb{質}{しつ}\rb{問}{もん}（\texttt{質=しつ}、\texttt{問=もん}）。首次登場會附音節切分的 romaji 與中文意思，之後重複出現時只留漢字與上方假名。
+    \item \textbf{橘色實線框}：代表原 PDF 擷取時有數學式或插圖缺漏，已依上下文補齊。
+  \end{itemize}
+\end{callout}
+
+\begin{callout}[idea][實驗預覽：日文老師講中文式（請告訴我你喜不喜歡這種感覺！）]
+  \textbf{原版（僅替換高頻詞）}：\\
+  這 \jp{\rb{本}{ほん}} 並不是微積分的解說書，而是為了 \jpKnown{勉強} 而寫的入門書。\\[0.5em]
+  \textbf{老師講中文實驗版（混入 \jpk{この}、\jpk{は}、\jpk{の}、\jpk{です}）}：\\
+  \jpk{この} \jp{\rb{本}{ほん}} \jpk{は}，並不是微積分 \jpk{の} 解說書，而是為了 \jpKnown{勉強} 而寫 \jpk{の} 入門書 \jpk{です}。
+\end{callout}
+
+\newpage
+
+% ============================================================
+% 序言：はしがき
+% ============================================================
+\section*{序言（はしがき）}
+\markboth{序言（はしがき）}{序言（はしがき）}
+\addcontentsline{toc}{section}{序言（はしがき）}
+
+從國內外一流數學家親筆撰寫的《解析概論》或《解析教程》，到每年新出版的大學微積分教科書，再加上高中的微積分參考書、面向大眾的解說書等等，關於微積分的書籍真是種類繁多，數量也達到了極為龐大的規模。
+
+這樣的現象，一方面說明了在科學技術急速發展的現代 \jpFirst{\rb{社}{しゃ}\rb{会}{かい}}{sha-kai}{社會} 之中，微積分這門學問作為一種教養而受到強烈的需求；另一方面卻也可以說顯示了一種持續的焦躁感——對於與日常生活相去甚遠的微積分，一般的 \jpFirst{\rb{人}{ひと}}{hito}{人} 總是很難熟悉上手。
+
+不論是第一次 \jpKnown{勉強} 微積分的人，還是以前學過但忘記細節的 \jp{\rb{人}{ひと}}，在 \jpKnown{勉強} 微積分時，一本既平易近人又實用的好 \jpFirst{\rb{本}{ほん}}{hon}{書} 究竟是什麼模樣呢？撰寫這 \jp{\rb{本}{ほん}} 書的動機，正是從我試著以自己的方式摸索這個 \jpFirst{\rb{答}{こた}\jpk{え}}{kota-e}{答案／回答} 開始的。
+
+因為我是專攻數學的，反而更難從數學內部找到這個 \jp{\rb{答}{こた}\jpk{え}}，專家的眼光總是比較狹隘的。我自己也有過嘗試 \jpKnown{勉強} 其他領域的經驗——幾年前曾試著讀了一點生物學的 \jp{\rb{本}{ほん}}。當時才稍微往下讀沒多久，就因為出現了極為簡單的化學式與生物術語而看不懂，很快就挫折放棄了。那時候我才注意到，把基礎內容也包含進去寫的 \jp{\rb{本}{ほん}}，實在少之又少。高中的教科書一般而言寫得很好，但很難稱得上適合從頭通讀；參考書以 \jpFirst{\rb{問}{もん}\rb{題}{だい}}{mon-dai}{問題／題目} 的解法為主；而通俗的解說書則往往缺乏明確的定義，或是定義的適用範圍不夠清楚。
+
+參照那樣的經驗，重新看看書店架上擺放的微積分書籍時，我發現對初學者來說相當困難的 \jp{\rb{本}{ほん}} 有很多，同時也注意到，在那些費盡苦心寫成的淺顯解說書之後，能夠銜接下去的合適書籍卻相當缺乏。
+
+這 \jp{\rb{本}{ほん}} 書並不是單純的微積分書，而是為了讓大家熟悉「微積分」這個日常不習慣使用的新 \jpFirst{\rb{言}{こと}\rb{葉}{ば}}{koto-ba}{語言}，可以說是面向初學者的語言入門書。如果被問到這 \jp{\rb{本}{ほん}} 書的特徵是什麼：一方面在於重視微積分的脈絡同時從最基本的地方起筆；另一方面則是透過分成 30 講，讓每一篇講義多少發揮一點中條目辭典的功用。雖然從頭通讀是最理想的，但也完全可以挑出幾講來讀。
+
+原本之所以把項目分成 30 講，是打算讓讀者只要 \jpFirst{\rb{毎}{まい}\rb{日}{にち}}{mai-nichi}{每天} 讀完 1 講，就能在 1 個月內先把微積分的入門部分大致掌握起來。
+
+無論如何，這是一 \jp{\rb{本}{ほん}} 為 \jpKnown{勉強} 微積分提供最初線索的書。想學習更進階內容的 \jp{\rb{人}{ひと}}，在讀完這 \jp{\rb{本}{ほん}} 書之後，還有許多好 \jp{\rb{本}{ほん}} 在等著各位吧。
+
+最後，在出版這 \jp{\rb{本}{ほん}} 書之際，對受到諸多照顧的朝倉書店各位同仁，致上由衷的感謝。
+
+\begin{flushright}
+1988 年 2 月\\
+作者
+\end{flushright}
+
+\newpage
+
+% ============================================================
+% 目次（全書 30 講總覽）
+% ============================================================
+\section*{目次}
+\markboth{目次}{目次}
+\addcontentsline{toc}{section}{目次}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{講次} & \textbf{原文標題} & \textbf{中文譯名} \\
+\midrule
+第 1 講 & 数と数直線 & 數與數線 \\
+第 2 講 & 数直線と実数 & 數線與實數 \\
+第 3 講 & 座標と直線の式 & 座標與直線方程式 \\
+第 4 講 & 2 次関数とグラフ & 二次函數與圖形 \\
+第 5 講 & 2 次関数の最大，最小 & 二次函數的最大與最小值 \\
+第 6 講 & 3 次関数 & 三次函數 \\
+第 7 講 & 3 次関数と微分 & 三次函數與微分 \\
+第 8 講 & 3 次関数のグラフ & 三次函數的圖形 \\
+第 9 講 & 多項式関数の微分 & 多項式函數的微分 \\
+第 10 講 & 有理関数と簡単な無理関数の微分 & 有理函數與簡單無理函數的微分 \\
+第 11 講 & 三角関数 & 三角函數 \\
+第 12 講 & 三角関数の微分 & 三角函數的微分 \\
+第 13 講 & 指数関数と対数関数 & 指數函數與對數函數 \\
+第 14 講 & 合成関数の微分と逆関数の微分 & 合成函數與反函數的微分 \\
+第 15 講 & 逆三角関数の微分 & 反三角函數的微分 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{講次} & \textbf{原文標題} & \textbf{中文譯名} \\
+\midrule
+第 16 講 & 不定積分 & 不定積分 \\
+第 17 講 & 不定積分の公式 & 不定積分的公式 \\
+第 18 講 & グラフのつくる図形の面積 & 圖形所圍成的面積 \\
+第 19 講 & 定積分 & 定積分 \\
+第 20 講 & 定積分と不定積分 & 定積分與不定積分 \\
+第 21 講 & 円の面積と球の体積 & 圓面積與球體積 \\
+第 22 講 & 関数の例 & 函數的例子 \\
+第 23 講 & 極限概念について & 關於極限概念 \\
+第 24 講 & 極限の公式と連続関数 & 極限公式與連續函數 \\
+第 25 講 & 平均値の定理 & 均值定理 \\
+第 26 講 & 平均値の定理とその拡張 & 均值定理與其推廣 \\
+第 27 講 & テイラーの定理 & 泰勒定理 \\
+第 28 講 & テイラー展開 & 泰勒展開 \\
+第 29 講 & テイラー展開（つづき） & 泰勒展開（續） \\
+第 30 講 & ウォリスの公式 & 沃利斯公式 \\
+\midrule
+巻末 & 問題の解答・索引 & 習題解答與索引 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+
+% ============================================================
+% 第 1 講：數與數線
+% ============================================================
+\section*{第 1 講：數與數線}
+\markboth{第 1 講：數與數線}{第 1 講：數與數線}
+\addcontentsline{toc}{section}{第 1 講：數與數線}
+
+\begin{callout}[note][本講主題]
+  \begin{itemize}
+    \item 自然數：$1, 2, 3, \dots$
+    \item 整數：$\dots, -3, -2, -1, 0, 1, 2, 3, \dots$
+    \item 有理數：$\dfrac{n}{m}$（$m, n$ 為整數，且 $m \neq 0$）
+    \item 有理數在直線上取定基準點 $0, 1$ 後，可以用這條直線上的點來表示。
+  \end{itemize}
+\end{callout}
+
+% --- 自然數 ---
+\subsection*{自然數}
+
+我們先從自然數的話題出發吧。像 $1, 2, 3, 4, \dots$ 這樣 \jp{\rb{毎}{まい}\rb{日}{にち}} 日常經常使用的 \jpFirst{\rb{数}{すう}\rb{字}{じ}}{suu-ji}{數字}，在數學裡稱為自然數。$1$ 的 \jpFirst{\rb{次}{つぎ}}{tsugi}{下一個} 是 $2$，$2$ 的 \jp{\rb{次}{つぎ}} 是 $3$，$\dots$，$100$ 的 \jp{\rb{次}{つぎ}} 是 $101$，就像這樣，自然數永遠會有下一個緊接著的數，而這件事作為一個整體，構成了無論到哪裡都持續下去的自然數序列。我們把這個無窮無盡延續的序列想成一個聚集起來的整體，記作
+\[
+  \{1, 2, 3, \dots, n, \dots\}
+\]
+並稱之為自然數的集合。
+
+這裡寫作 $n$，是把它想成用來代表某一個自然數的符號。$n$ 的 \jp{\rb{次}{つぎ}} 是 $n+1$；從 $n$ 往前進 $8$ 格的地方所在的數就是 $n+8$。
+
+兩個自然數可以像 \jpFirst{\jpk{たとえば}}{tatoeba}{例如} $5 + 21 = 26$ 這樣，隨時進行相加。\jpFirst{\jpk{しかし}}{shikashi}{但是}，減法卻是有時候能做、有時候不能做。從 $100$ 減去 $20$ 是可以的，\jp{\rb{答}{こた}\jpk{え}} 為 $80$；但對於只知道自然數的 \jp{\rb{人}{ひと}} 來說，從 $20$ 減去 $100$ 是做不到的。
+
+% --- 整數 ---
+\subsection*{整數}
+
+為了讓減法隨時都能自由進行，必須把 \jp{\rb{数}{すう}\rb{字}{じ}} 的範圍從自然數擴展到整數。整數是由自然數 $1, 2, 3, \dots$、$0$，以及在自然數前加上負號的 $-1, -2, -3, \dots$ 所組成的。整數的集合記作
+\[
+  \{\dots, -3, -2, -1, 0, 1, 2, 3, \dots\}
+\]
+像這樣表示出來時，以 $0$ 為界線，右邊的 \jp{\rb{数}{すう}\rb{字}{じ}} $1, 2, 3, \dots$ 稱為正數，左邊的 \jp{\rb{数}{すう}\rb{字}{じ}} $-1, -2, -3, \dots$ 稱為負數。
+
+在整數當中，兩個數的減法就像 \jpk{たとえば}
+\begin{align*}
+  3 - 5 &= -(5 - 3) = -2 \\
+  -6 - 8 &= -(6 + 8) = -14
+\end{align*}
+一樣，隨時都能計算。
+
+兩個整數也可以相乘。\jpk{たとえば}
+\[
+  2 \times 8 = 16, \qquad -3 \times 7 = -21, \qquad (-6) \times (-5) = 30
+\]
+就像這最後一個 \jpFirst{\rb{例}{れい}}{rei}{例子} 一樣，對於「負數乘以負數會變成正數」這件事，也許有 \jp{\rb{人}{ひと}} 會有種格格不入、難以習慣的感覺。關於這一點，我們會在這一講結尾的 Tea Time 中談到。
+
+把某個整數除以另一個不為 $0$ 的整數試看看，有時候能整除，有時候卻無法整除。\jpk{たとえば}
+\begin{align*}
+  100 \div 20 &= 5 \qquad \text{（整除）} \\
+  (-100) \div 20 &= -5 \qquad \text{（整除）} \\
+  100 \div 30 &\implies \text{商 } 3 \text{ 餘 } 10 \qquad \text{（無法整除）} \\
+  2 \div 5 &\implies \text{（無法整除）}
+\end{align*}
+這件事正說明了：只在整數之中，除法是無法自由進行的。
+
+% --- 有理數 ---
+\subsection*{有理數}
+
+為了讓除法也能自由進行，就必須把數的範圍從整數進一步擴展到有理數。所謂有理數，就是可以表示成分數 $\dfrac{n}{m}$ 的數。這裡 $m, n$ 為整數，但 $m$ 不為 $0$。\jpk{たとえば}
+
+\begin{mathfix}[原 PDF 缺漏，依上下文補齊（有理數範例）]
+\[
+  \frac{1}{2},\quad -\frac{3}{4},\quad \frac{5}{3}
+\]
+\end{mathfix}
+
+等等全都是有理數。整數 $-7$ 與 $8$ 因為可以寫成 $-\dfrac{7}{1}, \dfrac{8}{1}$，由此可知，整數也可以視為有理數。
+
+設 $p$ 與 $q$ 為有理數，則可寫作
+
+\begin{mathfix}[原 PDF 缺漏，依上下文補齊（p, q 表示式與四則運算結果）]
+\[
+  p = \frac{n}{m}, \qquad q = \frac{n'}{m'} \qquad (m, n, m', n' \text{ 為整數，且 } m \neq 0,\; m' \neq 0)
+\]
+這時：
+\begin{align*}
+  \text{和：}&\quad p + q = \frac{n}{m} + \frac{n'}{m'} = \frac{nm' + mn'}{mm'} \\[4pt]
+  \text{差：}&\quad p - q = \frac{n}{m} - \frac{n'}{m'} = \frac{nm' - mn'}{mm'} \\[4pt]
+  \text{積：}&\quad pq = \frac{n}{m} \cdot \frac{n'}{m'} = \frac{nn'}{mm'} \\[4pt]
+  \text{商：}&\quad p \div q = \frac{n}{m} \div \frac{n'}{m'} = \frac{nm'}{mn'} \qquad (\text{但 } n' \neq 0)
+\end{align*}
+\end{mathfix}
+
+如此一來，取和、差、積、商所得的結果，正如上面式子的等號右邊所見，全都是有理數。這件事我們表述為：
+
+\begin{center}
+  \hl[gruvBlue]{有理數的全體，對於四則運算是封閉著的。}
+\end{center}
+
+另外，上面式子的等號右邊裡寫成 $mm'$，指的就是 $m \times m'$。乘號 $\times$ 經常像這樣直接省略，或是寫成 $m \cdot m'$。
+
+整數的全體可以排成一列，\jpk{しかし} 有理數的全體卻沒辦法那樣做。有理數無法依照大小關係排成一列，像從小到大一個一個數過去那樣來排列。\jpk{たとえば} 就算只取出 $0$ 和 $1$ 之間的有理數，想要像這樣規規矩矩排成一列：
+
+\begin{mathfix}[原 PDF 缺漏「図 1」，依上下文以 TikZ 補繪]
+\centering
+\begin{tikzpicture}[scale=0.95]
+  \node[left, fgLight] at (-0.3, 2.0) {（分母為 $2$）};
+  \draw[fgMuted, thick] (0, 2.0) -- (8, 2.0);
+  \foreach \x/\lbl in {0/0, 4/\frac{1}{2}, 8/1} {
+    \fill[gruvAqua] (\x, 2.0) circle (2.5pt);
+    \node[below=3pt, fgLight, font=\small] at (\x, 2.0) {$\lbl$};
+  }
+
+  \node[left, fgLight] at (-0.3, 1.0) {（分母為 $4$）};
+  \draw[fgMuted, thick] (0, 1.0) -- (8, 1.0);
+  \foreach \x/\lbl in {0/0, 2/\frac{1}{4}, 4/\frac{2}{4}, 6/\frac{3}{4}, 8/1} {
+    \fill[gruvYellow] (\x, 1.0) circle (2.5pt);
+    \node[below=3pt, fgLight, font=\small] at (\x, 1.0) {$\lbl$};
+  }
+
+  \node[left, fgLight] at (-0.3, 0.0) {（分母為 $10$）};
+  \draw[fgMuted, thick] (0, 0.0) -- (8, 0.0);
+  \foreach \k in {0,...,10} {
+    \fill[gruvOrange] (0.8*\k, 0.0) circle (2pt);
+  }
+  \node[below=3pt, fgLight, font=\small] at (0, 0) {$0$};
+  \node[below=3pt, fgLight, font=\small] at (0.8, 0) {$\frac{1}{10}$};
+  \node[below=3pt, fgLight, font=\small] at (1.6, 0) {$\frac{2}{10}$};
+  \node[below=3pt, fgLight, font=\small] at (4.0, 0) {$\dots$};
+  \node[below=3pt, fgLight, font=\small] at (7.2, 0) {$\frac{9}{10}$};
+  \node[below=3pt, fgLight, font=\small] at (8.0, 0) {$1$};
+\end{tikzpicture}
+\end{mathfix}
+
+就像上圖這樣，分母更大的有理數會無止盡地不斷「插隊」進來，沒完沒了。
+
+% --- 數線 ---
+\subsection*{數線}
+
+要表示有理數，最好準備一條稱為數線的東西。
+
+所謂數線，是在直線上標上作為基準的 $0$ 與 $1$ 的刻度（$1$ 的刻度通常取在 $0$ 的右方），然後像尺一樣，往右方以等間隔標上 $2, 3, 4, \dots$ 的刻度，從 $0$ 往左方則以等間隔標上 $-1, -2, -3, \dots$ 的刻度。
+
+事先這樣做好之後，\jpk{たとえば} 有理數 $\dfrac{4}{7}$ 要標在什麼位置也就確定下來了。$\dfrac{4}{7}$ 就是把 $0$ 與 $1$ 之間 $7$ 等分後，從左邊數來第 $4$ 個分點。至於 $-\dfrac{6}{5}$ 的刻度，則是以 $\dfrac{1}{5}$ 的長度，從 $0$ 往左依序標上刻度時，剛好落在第 $6$ 個位置的點上。
+
+\begin{callout}[idea][練習 \jp{\rb{問}{もん}\rb{題}{だい}}]
+  \begin{enumerate}
+    \item[\textbf{問 1}] 在數線上，$\dfrac{2}{7}, \dfrac{8}{21}, \dfrac{9}{35}, \dfrac{19}{70}$ 是以怎樣的順序排列的？
+    \item[\textbf{問 2}] 在數線上，$-\dfrac{3}{5}$ 與 $-\dfrac{4}{7}$ 哪一個在右邊？
+    \item[\textbf{問 3}] 在數線上，確認表示兩個數的和與差的點，會如同前頁的圖那樣表示。
+  \end{enumerate}
+\end{callout}
+
+\begin{mathfix}[原 PDF 缺漏「図 2、図 3、図 4」，依上下文補齊示意說明]
+原書在「問 3」前附有 \textbf{図 2、図 3、図 4}（在文字檔中僅存圖號而遺失圖形本體）。依照數線幾何意義，兩數 $a, b$ 的和與差在數線上的表示方式如下：
+\begin{itemize}
+  \item \textbf{和（$a+b$）}：從點 $a$ 出發，若 $b>0$ 則向右移動 $|b|$ 的距離；若 $b<0$ 則向左移動 $|b|$ 的距離。
+  \item \textbf{差（$a-b$）}：從點 $a$ 出發，若 $b>0$ 則向左移動 $|b|$ 的距離；若 $b<0$ 則向右移動 $|b|$ 的距離。
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[scale=1.0]
+  \draw[->, fgMuted, thick] (-1.5, 0) -- (6.5, 0);
+  \fill[fgLight] (0,0) circle (2pt) node[below=4pt] {$0$};
+  \fill[gruvBlue] (2.0,0) circle (2.5pt) node[below=4pt] {$a$};
+  \fill[gruvGreen] (3.5,0) circle (2.5pt) node[below=4pt] {$b$};
+  \fill[gruvYellow] (5.5,0) circle (2.5pt) node[below=4pt] {$a+b$};
+  \fill[gruvRed] (-1.5,0) circle (2.5pt) node[below=4pt] {$a-b$};
+  \draw[->, gruvYellow, thick, bend left=35] (2.0, 0.15) to node[above, font=\small] {$+b$（右移）} (5.5, 0.15);
+  \draw[->, gruvRed, thick, bend right=35] (2.0, -0.15) to node[below=14pt, font=\small] {$-b$（左移）} (-1.5, -0.15);
+\end{tikzpicture}
+\end{center}
+\end{mathfix}
+
+% --- Tea Time ---
+\subsection*{Tea Time}
+
+\subsubsection*{自然數的集合是無限集合}
+
+我們日常遇到的事物，\jpk{たとえば} 籃子裡裝著的蘋果也好、書架上放著的 \jp{\rb{本}{ほん}} 也好，全部都是由有限個東西所組成的。而且就算實際上沒辦法一個一個數出來，海裡的沙子數量也是有限度的。因為每一粒沙子在空間中都占有一定的體積，它們所占體積的總和，是不可能超過地球體積的。
+
+在我們經驗 \jpFirst{\rb{世}{せ}\rb{界}{かい}}{se-kai}{世界} 中能確認到的東西，全都構成了有限集合。相對地，自然數全體的集合
+\[
+  \{1, 2, 3, \dots, n, \dots\}
+\]
+則構成了無限集合。在我們的認知裡面，似乎原本就具備了將這樣的無限集合也承認為「一個聚集起來的整體」的能力。我們平常都把這件事當作極為自然的事來思考；\jpk{しかし}，據說在創造出數學這門學問的古希臘 \jp{\rb{人}{ひと}} 之間，卻強烈支配著一種「對無限的畏懼」之感。
+
+來談談有限集合與無限集合的其中一個差異吧。把 $10$ 顆蘋果和取出其中一半的 $5$ 顆蘋果相比，當然是 $10$ 顆比較多。在有限集合裡，就像這樣，「整體大於部分」是毫無疑問的。\jpk{しかし}，試著比較一下自然數全體與它的一部分——偶數全體的集合時：
+
+\begin{mathfix}[原 PDF 缺漏，依上下文補齊（自然數與偶數 1 對 1 對應示意）]
+\[
+  \begin{array}{ccccccccc}
+    1 & 2 & 3 & 4 & 5 & \cdots & n & \cdots \\
+    \updownarrow & \updownarrow & \updownarrow & \updownarrow & \updownarrow & & \updownarrow & \\
+    2 & 4 & 6 & 8 & 10 & \cdots & 2n & \cdots
+  \end{array}
+\]
+\end{mathfix}
+
+就像這樣，自然數全體與偶數全體形成了一對一的對應，「整體大於部分」就不再成立了。換句話說，甚至可以說偶數全體擁有與自然數全體一樣多的元素，這正表現出了無限集合所具有的非常具特徵性的性質。
+
+\subsubsection*{$(-1) \times (-1) = 1$}
+
+「負數乘以負數會變成正數」這件事，即使在道理上姑且覺得自己懂了，心裡卻常常還是很難真正服氣。乘以負數，和乘以正數在意義上多少有些不同。乘以 $-1$ 這件事，其實就是把正的方向變成負的方向、把負的方向變成正的方向。
+
+為了把這件事說得更精確一點，我們來使用數線。在數線上，往右前進的方向稱為正向（亦即刻度增加的方向），往左前進的方向稱為負向。以 $0$ 為中心來思考時，正數指向正向，而負數指向負向。我們把「乘以 $-1$」想成是以 $0$ 為中心把這個方向反轉過來。
+
+\begin{mathfix}[原 PDF 缺漏「図 5」，依上下文以 TikZ 補繪（$-1$ 兩次反轉示意）]
+\centering
+\begin{tikzpicture}[scale=1.05]
+  \draw[->, fgMuted, thick] (-3, 0) -- (3, 0);
+  \fill[fgLight] (0,0) circle (2pt) node[below=4pt] {$0$};
+  \fill[gruvAqua] (1.6,0) circle (2.5pt) node[below=4pt] {$1$};
+  \fill[gruvOrange] (-1.6,0) circle (2.5pt) node[below=4pt] {$-1$};
+  \draw[->, gruvOrange, thick, bend right=40] (1.6, 0.2) to node[above=2pt, font=\small] {$\times (-1)$ 方向反轉} (-1.6, 0.2);
+  \draw[->, gruvGreen, thick, bend right=40] (-1.6, -0.5) to node[below=4pt, font=\small] {再 $\times (-1)$ 回到原處} (1.6, -0.5);
+\end{tikzpicture}
+\end{mathfix}
+
+這樣一來，$(-1) \times (-1) = 1$ 就表示「把方向反轉兩次，就會回到原本的方向」。因此我們也有：
+\[
+  (-2) \times (-5) = (-1) \times 2 \times (-1) \times 5 = (-1) \times (-1) \times 2 \times 5 = 10
+\]
+
+\begin{callout}[warn][問答時間]
+  \textbf{\jpFirst{\rb{質}{しつ}\rb{問}{もん}}{shitsu-mon}{提問}}：我們已經把 \jp{\rb{数}{すう}\rb{字}{じ}} 的範圍從自然數、整數擴展到有理數了，擴展數的範圍到這裡就結束了嗎？
+
+  \textbf{\jp{\rb{答}{こた}\jpk{え}}}：為了要談微積分，還必須把數的範圍進一步擴展到實數。\jpk{しかし} 在有理數裡已經可以自由進行四則運算了，所以沒辦法再沿用從自然數擴展到有理數的那種想法去擴展有理數。究竟要站在什麼樣的想法上，才能把有理數的範圍進一步擴展、到達實數這個新的數的領域呢？這就是 \jp{\rb{次}{つぎ}} 一講的主題了。
+\end{callout}
+
+% ============================================================
+% 卷末：第 1 講 習題解答
+% ============================================================
+\subsection*{第 1 講：\jp{\rb{問}{もん}\rb{題}{だい}} 解答}
+
+\begin{callout}[tip][第 1 講 習題解答（整理自卷末解答篇）]
+  \begin{enumerate}
+    \item[\textbf{問 1}] 由左至右依序為 $\dfrac{9}{35},\; \dfrac{19}{70},\; \dfrac{2}{7},\; \dfrac{8}{21}$。（要比較用分數表示的 \jp{\rb{数}{すう}\rb{字}{じ}} 的大小關係，可以先將分母通分後，再比較分子的大小關係。實際上，先換算成小數後再來比較大小是較常見的做法。）
+    \item[\textbf{問 2}] $-\dfrac{4}{7}$ 在比較右邊。（因為 $-\dfrac{4}{7} = -\dfrac{20}{35} > -\dfrac{21}{35} = -\dfrac{3}{5}$。）
+    \item[\textbf{問 3}] （原書卷末解答略；請對照上方補繪的數線平移示意圖進行驗證。）
+  \end{enumerate}
+\end{callout}
+
+\end{document}

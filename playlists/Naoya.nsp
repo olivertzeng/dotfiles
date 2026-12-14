@@ -7,7 +7,6 @@
 		{ "contains": { "title": "禪院" } },
 		{ "is": { "artist": "BiBi" } },
 		{ "is": { "artist": "Dorcus" } },
-		{ "is": { "artist": "嫉妬太郎" } },
 		{ "is": { "artist": "해세지" } }
 	],
 	"sort": "-dateadded"
