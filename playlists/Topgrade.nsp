@@ -1,0 +1,7 @@
+{
+  "all": [
+    {"is": {"album": "topgrade"}}
+  ],
+  "sort": "dateadded",
+  "order": "desc"
+}

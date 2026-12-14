@@ -1,0 +1,7 @@
+{
+  "all": [
+    {"is": {"album": "homebrew"}}
+  ],
+  "sort": "dateadded",
+  "order": "desc"
+}
