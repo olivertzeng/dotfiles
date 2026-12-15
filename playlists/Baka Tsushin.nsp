@@ -1,7 +1,7 @@
 {
   "any": [
 	{
-	"any": [
+	"all": [
 		{ "contains": { "title": "バカ" } },
 		{ "isNot": { "title": "バカ犬エマGB" } }
 	  ]
