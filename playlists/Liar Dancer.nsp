@@ -20,9 +20,10 @@
 		{
 			"all": [
 				{ "contains": { "title": "ライ" } },
+				{ "isNot": { "title": "ベンキョー・マジキライザー" } },
 				{ "notContains": { "title": "メズマライ" } },
 				{ "notContains": { "title": "ライド" } },
-				{ "isNot": { "title": "ベンキョー・マジキライザー" } }
+				{ "notContains": { "title": "ライン" } }
 			]
 		},
 		{
