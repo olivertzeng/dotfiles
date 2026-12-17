@@ -1,8 +1,9 @@
 {
 	"any": [
-		{ "contains": { "title": "自慢" } },
-		{ "contains": { "title": "流れている曲" } },
 		{ "contains": { "title": "Jiman" } },
+		{ "contains": { "title": "スネ" } },
+		{ "contains": { "title": "流れている曲" } },
+		{ "contains": { "title": "自慢" } },
 		{ "is": { "artist": "わたぴー" } },
 		{ "is": { "title": " Song That Plays When The Sand Bird Is Born " } },
 		{ "is": { "title": "【合作】すねめっど" } }

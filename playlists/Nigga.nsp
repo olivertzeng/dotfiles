@@ -17,6 +17,16 @@
 		{ "is": { "title": "죽음 어질" } },
 		{
 			"all": [
+				{ "is": { "artist": "ばるー。" } },
+				{
+					"any": [
+						{ "is": { "title": "バカ" } }
+					]
+				}
+			]
+		},
+		{
+			"all": [
 				{ "is": { "artist": "SilvaGunner" } },
 				{
 					"any": [

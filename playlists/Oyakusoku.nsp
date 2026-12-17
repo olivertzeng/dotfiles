@@ -6,6 +6,7 @@
 		{ "contains": { "title": "ドラえもん" } },
 		{ "contains": { "title": "ドラグトレイン" } },
 		{ "contains": { "title": "ベノム/かいりきドラ" } },
+		{ "contains": { "title": "約束" } },
 		{ "is": { "artist": "69MAN" } }
 	],
 	"sort": "-dateadded"
