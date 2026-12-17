@@ -1,3 +1,5 @@
+# Add deno completions to search path
+if [[ ":$FPATH:" != *":/home/olivertzeng/.zsh/completions:"* ]]; then export FPATH="/home/olivertzeng/.zsh/completions:$FPATH"; fi
 fastfetch
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
@@ -106,3 +108,4 @@ source ~/.zshsecrets
 export PATH="$PATH:/home/$USER/fount/path"
 alias sudo='sudo env PATH="$PATH"'
 eval "$(direnv hook zsh)"
+. "/home/olivertzeng/.deno/env"

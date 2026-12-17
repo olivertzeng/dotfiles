@@ -14,6 +14,7 @@
 --postprocessor-args "ffmpeg:-af loudnorm=I=-14:TP=-1:LRA=11 -c:a aac -b:a 256k"
 --progress
 --sponsorblock-mark all
+--cookies ~/.yt-cookies.txt
 --sponsorblock-remove all,-filler
 -f bestaudio/best
 -x
