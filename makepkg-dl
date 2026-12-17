@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -u
+
+OUT="$1"
+URL="$2"
+PROXY_PREFIX="https://edgeone.gh-proxy.org/"
+
+TARGET_URL="$URL"
+case "$URL" in
+    https://github.com/*|https://*.githubusercontent.com/*|https://githubusercontent.com/*)
+        TARGET_URL="${PROXY_PREFIX}${URL}"
+        ;;
+esac
+
+aria2c -c -x 4 -s 4 --file-allocation=none --connect-timeout=15 --timeout=30 \
+    -d "$(dirname "$OUT")" -o "$(basename "$OUT")" "$TARGET_URL"
+STATUS=$?
+
+if [ "$STATUS" -ne 0 ] && [ "$TARGET_URL" != "$URL" ]; then
+    echo "Download failed, using github.com" >&2
+    rm -f "$OUT" "${OUT}.aria2"
+    aria2c -c -x 4 -s 4 --file-allocation=none --connect-timeout=15 --timeout=30 \
+        -d "$(dirname "$OUT")" -o "$(basename "$OUT")" "$URL"
+    STATUS=$?
+fi
+
+exit "$STATUS"

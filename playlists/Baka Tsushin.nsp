@@ -1,12 +1,13 @@
 {
   "any": [
+    { "contains": { "title": "通信" } },
+	{ "contains": { "title": "바보" } },
 	{
 	"all": [
 		{ "contains": { "title": "バカ" } },
 		{ "isNot": { "title": "バカ犬エマGB" } }
 	  ]
-	},
-    { "contains": { "title": "通信" } }
+	}
   ],
   "sort": "-dateadded"
 }
