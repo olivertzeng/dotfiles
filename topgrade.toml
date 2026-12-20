@@ -57,8 +57,8 @@ notify_each_step = true
 
 
 [python]
-enable_pip_review = true                         ###disabled by default
-enable_pip_review_local = true                   ###disabled by default
+enable_pip_review = false                         ###disabled by default
+enable_pip_review_local = false                   ###disabled by default
 
 
 [brew]
