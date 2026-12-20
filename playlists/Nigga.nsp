@@ -27,7 +27,7 @@
 		},
 		{
 			"all": [
-				{ "is": { "artist": "SilvaGunner" } },
+				{ "inPlaylist": { "path": "Rips.nsp" } },
 				{
 					"any": [
 						{ "is": { "title": "Mini Game - The Legend of Zelda: Ocarina of Time" } },

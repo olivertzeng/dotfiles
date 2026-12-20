@@ -4,7 +4,7 @@
 		{ "contains": { "title": "ラビットホール" } },
 		{
 			"all": [
-				{ "is": { "artist": "SilvaGunner" } },
+				{ "inPlaylist": { "path": "Rips.nsp" } },
 				{
 					"any": [
 						{ "is": { "title": "Rainbow Road (In-Game Version) - Mario Kart DS" } },

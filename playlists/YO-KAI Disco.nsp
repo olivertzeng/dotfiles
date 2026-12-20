@@ -1,6 +1,16 @@
 {
 	"any": [
-		{ "contains": { "title": "Disco" } }
+		{ "contains": { "title": "Disco" } },
+		{
+			"all": [
+				{ "inPlaylist": { "path": "Rips.nsp" } },
+				{
+					"any": [
+						{ "is": { "title": "Pursuit ~ Questioned (Variation) - Phoenix Wright: Ace Attorney - Justice for All" } }
+					]
+				}
+			]
+		}
 	],
 	"sort": "-dateadded"
 }

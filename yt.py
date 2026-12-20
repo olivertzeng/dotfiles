@@ -32,8 +32,8 @@ import time
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
-from http.cookiejar import MozillaCookieJar
 from datetime import datetime
+from http.cookiejar import MozillaCookieJar
 from pathlib import Path
 from threading import BoundedSemaphore
 from urllib.parse import parse_qs, urlparse
@@ -908,7 +908,9 @@ def do_download(
 	# Plan A: Download using pure ID-based temporary filenames to avoid NAME_MAX (Errno 36).
 	# Keep [%(id)s] brackets so _read_info_json(), cleanup(), and scan_and_clean() match cleanly.
 	# Use yt-dlp's native downloader for all sources (avoids aria2c HTTP 403 / exit code 22).
-	out_tmpl = f"[{song.id}].%(ext)s" if song.source == "bilibili" else "[%(id)s].%(ext)s"
+	out_tmpl = (
+		f"[{song.id}].%(ext)s" if song.source == "bilibili" else "[%(id)s].%(ext)s"
+	)
 	cmd_base = [
 		"yt-dlp",
 		"--config-location",
@@ -1269,7 +1271,9 @@ def do_bili_tags(vid: str) -> tuple[str, str, list[str], str]:
 	cmd = ["yt-dlp"]
 	if CONFIG_PATH.exists():
 		cmd.extend(["--config-location", str(CONFIG_PATH)])
-	cmd.extend(["--no-playlist", "-j", "--skip-download", get_video_url(vid, "bilibili")])
+	cmd.extend(
+		["--no-playlist", "-j", "--skip-download", get_video_url(vid, "bilibili")]
+	)
 	ok, out = run(cmd, timeout=45)
 	if ok and out.strip():
 		for line in reversed(out.strip().splitlines()):
@@ -1347,7 +1351,9 @@ def enforce_names(
 def _fetch_playlist_items(
 	playlist_url: str, source: str
 ) -> tuple[bool, str, list[RemoteSong], str]:
-	target_url = _normalize_bili_url(playlist_url) if source == "bilibili" else playlist_url
+	target_url = (
+		_normalize_bili_url(playlist_url) if source == "bilibili" else playlist_url
+	)
 	cmd = ["yt-dlp"]
 	if CONFIG_PATH.exists():
 		cmd.extend(["--config-location", str(CONFIG_PATH)])
@@ -1700,7 +1706,9 @@ def sync(
 					if bm:
 						if not is_valid_title(s.title) and is_valid_title(bm["title"]):
 							s.title = bm["title"]
-						if not is_valid_artist(s.artist) and is_valid_artist(bm["artist"]):
+						if not is_valid_artist(s.artist) and is_valid_artist(
+							bm["artist"]
+						):
 							s.artist = bm["artist"]
 						if not s.description and bm["description"]:
 							s.description = bm["description"]
@@ -2032,9 +2040,7 @@ def sync(
 			with make_progress() as p:
 				task = p.add_task("otoDB", total=len(songs_check_otodb))
 				with ThreadPoolExecutor(max_workers=OTODB_CONCURRENCY) as pool:
-					futures = {
-						pool.submit(do_otodb, s): s for s in songs_check_otodb
-					}
+					futures = {pool.submit(do_otodb, s): s for s in songs_check_otodb}
 					for fut in as_completed(futures):
 						vid, status, work_id, tags, err_msg = fut.result()
 						song = otodb_song_by_id[vid]
@@ -2100,13 +2106,14 @@ def sync(
 				new_nico_tags[s.id] = old_nico_tags.get(s.id, [])
 
 		if songs_check_nico:
-			console.log(f"[dim]Niconico tags: checking {len(songs_check_nico)} songs[/dim]")
+			console.log(
+				f"[dim]Niconico tags: checking {len(songs_check_nico)} songs[/dim]"
+			)
 			with make_progress() as p:
 				task = p.add_task("NicoTags", total=len(songs_check_nico))
 				with ThreadPoolExecutor(max_workers=NICO_CONCURRENCY) as pool:
 					futures = {
-						pool.submit(do_nico_tags, s.id): s.id
-						for s in songs_check_nico
+						pool.submit(do_nico_tags, s.id): s.id for s in songs_check_nico
 					}
 					for fut in as_completed(futures):
 						vid, status, tags, err_msg = fut.result()
@@ -2177,13 +2184,14 @@ def sync(
 				bili_need_api.append(s)
 
 		if bili_need_api:
-			console.log(f"[dim]Bilibili tags: checking {len(bili_need_api)} songs[/dim]")
+			console.log(
+				f"[dim]Bilibili tags: checking {len(bili_need_api)} songs[/dim]"
+			)
 			with make_progress() as p:
 				task = p.add_task("BiliTags", total=len(bili_need_api))
 				with ThreadPoolExecutor(max_workers=BILI_CONCURRENCY) as pool:
 					futures = {
-						pool.submit(do_bili_tags, s.id): s.id
-						for s in bili_need_api
+						pool.submit(do_bili_tags, s.id): s.id for s in bili_need_api
 					}
 					for fut in as_completed(futures):
 						vid, status, tags, err_msg = fut.result()
@@ -2437,7 +2445,9 @@ def sync(
 				task = p.add_task("Lyrics", total=len(vids_need_lyrics))
 				with ThreadPoolExecutor(max_workers=PARALLEL_DOWNLOADS) as pool:
 					futs = {
-						pool.submit(do_lyrics, s, path, work_dir, Path(tempfile.gettempdir())): s
+						pool.submit(
+							do_lyrics, s, path, work_dir, Path(tempfile.gettempdir())
+						): s
 						for s, path in vids_need_lyrics
 					}
 					for fut in as_completed(futs):
