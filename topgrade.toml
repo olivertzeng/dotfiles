@@ -50,10 +50,11 @@ notify_each_step = true
 
 # Custom commands
 [commands]
-"Remove Unused" = "yay -Yc --noconfirm"
 "Lazy Plugins" = "nvim --headless '+Lazy! sync' +qa"
 "Mason LSPs" = "nvim --headless '+Lazy! load mason.nvim' '+MasonUpdate' '+lua local n={}; for _,p in ipairs(require(\"mason-registry\").get_installed_packages()) do if p:get_installed_version() ~= p:get_latest_version() then n[#n+1]=p.name end end; if #n>0 then vim.cmd(\"MasonInstall \"..table.concat(n,\" \")) end' +qa"
+"Remove Unused" = "yay -Yc --noconfirm"
 "Treesitter Parsers" = "nvim --headless '+lua pcall(vim.cmd, \"Lazy! load nvim-treesitter\"); if vim.fn.exists(\":TSUpdateSync\") == 2 then vim.cmd(\"TSUpdateSync\") else require(\"nvim-treesitter\").update(nil, { summary = true }):wait(300000) end' +qa"
+"Upgrade yt-dlp" = "yt-dlp -U"
 
 
 [python]

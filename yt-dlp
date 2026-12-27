@@ -11,7 +11,7 @@
 --embed-thumbnail
 --no-keep-video
 --no-mtime
---postprocessor-args "ffmpeg:-af loudnorm=I=-14:TP=-1:LRA=11 -c:a aac -b:a 256k"
+--postprocessor-args "ExtractAudio+ffmpeg:-af loudnorm=I=-14:TP=-1:LRA=11 -c:a aac -b:a 256k"
 --progress
 --sponsorblock-mark all
 --cookies ~/.yt-cookies.txt
