@@ -2,7 +2,7 @@
   "all": [
     {"is": {"album": "kyuKurarin"}}
   ],
-  "sort": "dateadded",
-  "order": "desc"
+  "sort": "tracknumber",
+  "order": "asc"
 }
 

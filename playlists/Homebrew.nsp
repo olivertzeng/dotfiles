@@ -2,6 +2,6 @@
   "all": [
     {"is": {"album": "homebrew"}}
   ],
-  "sort": "dateadded",
-  "order": "desc"
+  "sort": "tracknumber",
+  "order": "asc"
 }

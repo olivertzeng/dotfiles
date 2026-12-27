@@ -2,6 +2,6 @@
   "all": [
     {"is": {"album": "topgrade"}}
   ],
-  "sort": "dateadded",
+  "sort": "tracknumber",
   "order": "desc"
 }
