@@ -5,7 +5,13 @@
 		{ "contains": { "title": "オブ・ナイツ" } },
 		{ "contains": { "title": "Flowering Night" } },
 		{ "is": { "title": "초 : 역전 · 오브 · 재판" } },
-		{ "is": { "title": "ﾅｲﾂﾀﾝﾋﾟﾝ" } }
+		{ "is": { "title": "ﾅｲﾂﾀﾝﾋﾟﾝ" } },
+		{
+			"all": [
+				{ "is": { "title": "." } },
+				{ "is": { "artist": "Light" } }
+			]
+		}
 	],
 	"sort": "-dateadded"
 }

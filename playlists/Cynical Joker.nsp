@@ -1,26 +1,7 @@
 {
 	"any": [
 		{ "contains": { "title": "Cynical" } },
-		{ "contains": { "title": "Joker" } },
-		{ "inPlaylist": { "path": "Inmu.nsp" } },
-		{ "inPlaylist": { "path": "Natsui.nsp" } },
-		{
-			"all": [
-				{ "inPlaylist": { "path": "Rips.nsp" } },
-				{
-					"any": [
-						{ "is": { "title": "Wii Moonview Highway (3.0.0 Update) - Mario Kart 8 Deluxe" } },
-						{ "is": { "title": "Wonderwing (JP Mix) - Banjo-Kazooie" } }
-					]
-				}
-			]
-		},
-		{
-			"all": [
-				{ "is": { "artist": "役満不満感" } },
-				{ "is": { "title": "ヴァンパイア【合作単品】" } }
-			]
-		}
+		{ "contains": { "title": "Joker" } }
 	],
 	"sort": "-dateadded"
 }

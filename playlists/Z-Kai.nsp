@@ -38,6 +38,12 @@
 				{ "notContains": { "title": "Telecaster B-boy" } },
 				{ "contains": { "title": "hei an" } }
 			]
+		},
+		{
+			"all": [
+				{ "is": { "title": "." } },
+				{ "is": { "artist": "Light" } }
+			]
 		}
 	],
 	"sort": "-dateadded"
