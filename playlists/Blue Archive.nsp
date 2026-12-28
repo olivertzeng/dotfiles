@@ -36,7 +36,6 @@
 		{ "is": { "title": "24時間！いつでも■is■." } },
 		{ "is": { "title": "Hoaharu" } },
 		{ "is": { "title": "Magarin" } },
-		{ "is": { "title": "Wii Moonview Highway (3.0.0 Update) - Mario Kart 8 Deluxe" } },
 		{ "is": { "title": "【YS 極太横罫9mm×29行】" } },
 		{ "is": { "title": "【合作単品】きゅうくらりんっすよ" } },
 		{ "is": { "title": "【館長】Operation☆DOTABATA!" } },
@@ -45,6 +44,17 @@
 		{ "is": { "title": "ライアールダンサー" } },
 		{ "is": { "title": "鉄道爆破 me！" } },
 		{ "is": { "title": "싸이의 예고장 ~오빠의 저택과 강남이 머무는 곳~" } },
+		{
+			"all": [
+				{ "inPlaylist": { "path": "Rips.nsp" } },
+				{
+					"any": [
+						{ "is": { "title": "Wii Moonview Highway (3.0.0 Update) - Mario Kart 8 Deluxe" } },
+						{ "is": { "title": "Wonderwing (JP Mix) - Banjo-Kazooie" } }
+					]
+				}
+			]
+		},
 		{
 			"all": [
 				{ "is": { "artist": "役満不満感" } },

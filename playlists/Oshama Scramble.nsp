@@ -1,7 +1,17 @@
 {
 	"any": [
 		{ "contains": { "title": "Oshama" } },
-		{ "contains": { "title": "ramble" } }
+		{ "contains": { "title": "ramble" } },
+		{
+			"all": [
+				{ "inPlaylist": { "path": "Rips.nsp" } },
+				{
+					"any": [
+						{ "is": { "title": "Lucky Comes True! - Umamusume: Pretty Derby" } }
+					]
+				}
+			]
+		}
 	],
 	"sort": "-dateadded"
 }
