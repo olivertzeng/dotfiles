@@ -25,6 +25,7 @@
 		{ "contains": { "title": "二つも食べちゃいます" } },
 		{ "contains": { "title": "杏山" } },
 		{ "contains": { "title": "爆カ" } },
+		{ "contains": { "title": "鬼方" } },
 		{ "contains": { "title": "코유키" } },
 		{ "contains": { "title": "호시노" } },
 		{ "inPlaylist": { "path": "Inmu.nsp" } },
