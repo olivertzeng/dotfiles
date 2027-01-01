@@ -3,6 +3,6 @@
     {"is": {"album": "kyuKurarin"}}
   ],
   "sort": "tracknumber",
-  "order": "asc"
+  "order": "desc"
 }
 

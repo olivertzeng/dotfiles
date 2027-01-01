@@ -3,5 +3,5 @@
     {"is": {"album": "homebrew"}}
   ],
   "sort": "tracknumber",
-  "order": "asc"
+  "order": "desc"
 }
